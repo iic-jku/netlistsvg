@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="377.8" height="416" viewBox="-5.9 -21 377.8 416">
+<style>
+.wire, .symbol, .plate, .port { fill: none; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.symbol { stroke-linejoin: miter; }
+.plate { stroke-width: 2; stroke-linecap: butt; }
+text { font-family: "STIX Two Text", "Times New Roman", "Liberation Serif", Times, serif; font-size: 13.5px; font-style: italic; }
+.index { font-size: 9.5px; font-style: normal; }
+.value { font-size: 9.5px; font-style: normal; }
+.pinName { font-size: 9px; font-style: normal; }
+.sign { font-size: 12px; font-style: normal; text-anchor: middle; }
+
+svg { background: #fff; }
+.background { fill: #fff; }
+.wire, .symbol { stroke: #000; }
+.plate { stroke: #000; }
+.solid, .junction { fill: #000; }
+.port { stroke: #000; fill: #fff; }
+text { fill: #000; }
+</style>
+<rect class="background" x="-5.9" y="-21" width="377.8" height="416"/>
+<line class="wire" data-net="ifp" x1="50" y1="80" x2="50" y2="120"/>
+<line class="wire" data-net="ifp" x1="50" y1="110" x2="210" y2="110"/>
+<line class="wire" data-net="ifp" x1="210" y1="110" x2="210" y2="120"/>
+<line class="wire" data-net="ifp" x1="40" y1="90" x2="50" y2="90"/>
+<line class="wire" data-net="ifn" x1="310" y1="80" x2="310" y2="120"/>
+<line class="wire" data-net="ifn" x1="310" y1="100" x2="320" y2="100"/>
+<line class="wire" data-net="ifn" x1="150" y1="90" x2="310" y2="90"/>
+<line class="wire" data-net="ifn" x1="150" y1="90" x2="150" y2="120"/>
+<line class="wire" data-net="e1" x1="150" y1="180" x2="210" y2="180"/>
+<line class="wire" data-net="e1" x1="150" y1="180" x2="150" y2="220"/>
+<line class="wire" data-net="lop" x1="240" y1="150" x2="280" y2="150"/>
+<line class="wire" data-net="lop" x1="260" y1="140" x2="260" y2="150"/>
+<line class="wire" data-net="lon" x1="80" y1="150" x2="120" y2="150"/>
+<line class="wire" data-net="lon" x1="100" y1="140" x2="100" y2="150"/>
+<line class="wire" data-net="e2" x1="230" y1="180" x2="310" y2="180"/>
+<line class="wire" data-net="e2" x1="230" y1="180" x2="230" y2="220"/>
+<line class="wire" data-net="e2" x1="50" y1="200" x2="230" y2="200"/>
+<line class="wire" data-net="e2" x1="50" y1="180" x2="50" y2="200"/>
+<line class="wire" data-net="t" x1="150" y1="280" x2="230" y2="280"/>
+<line class="wire" data-net="t" x1="180" y1="280" x2="180" y2="300"/>
+<line class="wire" data-net="rfp" x1="110" y1="250" x2="120" y2="250"/>
+<line class="wire" data-net="rfn" x1="260" y1="250" x2="270" y2="250"/>
+<line class="wire" data-net="vb" x1="140" y1="330" x2="150" y2="330"/>
+<circle class="junction" cx="50" cy="90" r="2.6"/>
+<circle class="junction" cx="50" cy="110" r="2.6"/>
+<circle class="junction" cx="310" cy="90" r="2.6"/>
+<circle class="junction" cx="310" cy="100" r="2.6"/>
+<circle class="junction" cx="150" cy="180" r="2.6"/>
+<circle class="junction" cx="260" cy="150" r="2.6"/>
+<circle class="junction" cx="100" cy="150" r="2.6"/>
+<circle class="junction" cx="230" cy="200" r="2.6"/>
+<circle class="junction" cx="180" cy="280" r="2.6"/>
+<g class="rail"><line class="wire" data-net="vdd" x1="50" y1="20" x2="50" y2="10"/><line class="wire" data-net="vdd" x1="310" y1="20" x2="310" y2="10"/><line class="wire" data-net="vdd" x1="30" y1="10" x2="330" y2="10"/><text class="name" x="334" y="14" text-anchor="start">V<tspan class="index" dy="3">DD</tspan></text></g>
+<g class="terminal" data-net="gnd" data-at="180,360"><path class="symbol" d="M180,360 L180,360 L180,370"/><path class="symbol" d="M171,370 L189,370"/><path class="symbol" d="M174.5,373.5 L185.5,373.5"/><path class="symbol" d="M178,377 L182,377"/></g>
+<g class="terminal" data-net="ifp" data-at="40,90"><circle class="port" cx="37.2" cy="90" r="2.8"/><text class="name" x="32.5" y="94" text-anchor="end">ifp</text></g>
+<g class="terminal" data-net="ifn" data-at="320,100"><circle class="port" cx="322.8" cy="100" r="2.8"/><text class="name" x="327.5" y="104" text-anchor="start">ifn</text></g>
+<g class="terminal" data-net="lop" data-at="260,140"><circle class="port" cx="260" cy="137.2" r="2.8"/><text class="name" x="260" y="130" text-anchor="middle">lop</text></g>
+<g class="terminal" data-net="lon" data-at="100,140"><circle class="port" cx="100" cy="137.2" r="2.8"/><text class="name" x="100" y="130" text-anchor="middle">lon</text></g>
+<g class="terminal" data-net="rfp" data-at="110,250"><circle class="port" cx="107.2" cy="250" r="2.8"/><text class="name" x="102.5" y="254" text-anchor="end">rfp</text></g>
+<g class="terminal" data-net="rfn" data-at="270,250"><circle class="port" cx="272.8" cy="250" r="2.8"/><text class="name" x="277.5" y="254" text-anchor="start">rfn</text></g>
+<g class="terminal" data-net="vb" data-at="140,330"><circle class="port" cx="137.2" cy="330" r="2.8"/><text class="name" x="132.5" y="334" text-anchor="end">V<tspan class="index" dy="3">b</tspan></text></g>
+<g class="device" data-name="RL1" data-kind="res" data-pins="{&quot;P&quot;:[50,20],&quot;N&quot;:[50,80]}"><title>RL1 resistor 500</title><path class="symbol" d="M50,20 L50,32 L56.5,35 L43.5,41 L56.5,47 L43.5,53 L56.5,59 L43.5,65 L50,68 L50,80"/><text class="name" x="62" y="50" text-anchor="start">R<tspan class="index" dy="3">L1</tspan></text><text class="value" x="62" y="61.5" text-anchor="start">500</text></g>
+<g class="device" data-name="RL2" data-kind="res" data-pins="{&quot;P&quot;:[310,20],&quot;N&quot;:[310,80]}"><title>RL2 resistor 500</title><path class="symbol" d="M310,20 L310,32 L303.5,35 L316.5,41 L303.5,47 L316.5,53 L303.5,59 L316.5,65 L310,68 L310,80"/><text class="name" x="298" y="50" text-anchor="end">R<tspan class="index" dy="3">L2</tspan></text><text class="value" x="298" y="61.5" text-anchor="end">500</text></g>
+<g class="device" data-name="Q3" data-kind="npn" data-pins="{&quot;C&quot;:[210,120],&quot;E&quot;:[210,180],&quot;B&quot;:[240,150]}"><title>Q3 npn13</title><path class="plate" d="M225,136 L225,164"/><path class="symbol" d="M225,150 L240,150"/><path class="symbol" d="M210,120 L210,133 L225,144.5"/><path class="symbol" d="M210,180 L210,167 L225,155.5"/><path class="solid" d="M211.2,166.1 L215.24,159.04 L219.07,164.04 Z"/><text class="name" x="204" y="154.5" text-anchor="end">Q<tspan class="index" dy="3">3</tspan></text></g>
+<g class="device" data-name="Q4" data-kind="npn" data-pins="{&quot;C&quot;:[150,120],&quot;E&quot;:[150,180],&quot;B&quot;:[120,150]}"><title>Q4 npn13</title><path class="plate" d="M135,136 L135,164"/><path class="symbol" d="M135,150 L120,150"/><path class="symbol" d="M150,120 L150,133 L135,144.5"/><path class="symbol" d="M150,180 L150,167 L135,155.5"/><path class="solid" d="M148.8,166.1 L144.76,159.04 L140.93,164.04 Z"/><text class="name" x="156" y="154.5" text-anchor="start">Q<tspan class="index" dy="3">4</tspan></text></g>
+<g class="device" data-name="Q5" data-kind="npn" data-pins="{&quot;C&quot;:[50,120],&quot;E&quot;:[50,180],&quot;B&quot;:[80,150]}"><title>Q5 npn13</title><path class="plate" d="M65,136 L65,164"/><path class="symbol" d="M65,150 L80,150"/><path class="symbol" d="M50,120 L50,133 L65,144.5"/><path class="symbol" d="M50,180 L50,167 L65,155.5"/><path class="solid" d="M51.2,166.1 L55.24,159.04 L59.07,164.04 Z"/><text class="name" x="44" y="154.5" text-anchor="end">Q<tspan class="index" dy="3">5</tspan></text></g>
+<g class="device" data-name="Q6" data-kind="npn" data-pins="{&quot;C&quot;:[310,120],&quot;E&quot;:[310,180],&quot;B&quot;:[280,150]}"><title>Q6 npn13</title><path class="plate" d="M295,136 L295,164"/><path class="symbol" d="M295,150 L280,150"/><path class="symbol" d="M310,120 L310,133 L295,144.5"/><path class="symbol" d="M310,180 L310,167 L295,155.5"/><path class="solid" d="M308.8,166.1 L304.76,159.04 L300.93,164.04 Z"/><text class="name" x="316" y="154.5" text-anchor="start">Q<tspan class="index" dy="3">6</tspan></text></g>
+<g class="device" data-name="Q1" data-kind="npn" data-pins="{&quot;C&quot;:[150,220],&quot;E&quot;:[150,280],&quot;B&quot;:[120,250]}"><title>Q1 npn13</title><path class="plate" d="M135,236 L135,264"/><path class="symbol" d="M135,250 L120,250"/><path class="symbol" d="M150,220 L150,233 L135,244.5"/><path class="symbol" d="M150,280 L150,267 L135,255.5"/><path class="solid" d="M148.8,266.1 L144.76,259.04 L140.93,264.04 Z"/><text class="name" x="156" y="254.5" text-anchor="start">Q<tspan class="index" dy="3">1</tspan></text></g>
+<g class="device" data-name="Q2" data-kind="npn" data-pins="{&quot;C&quot;:[230,220],&quot;E&quot;:[230,280],&quot;B&quot;:[260,250]}"><title>Q2 npn13</title><path class="plate" d="M245,236 L245,264"/><path class="symbol" d="M245,250 L260,250"/><path class="symbol" d="M230,220 L230,233 L245,244.5"/><path class="symbol" d="M230,280 L230,267 L245,255.5"/><path class="solid" d="M231.2,266.1 L235.24,259.04 L239.07,264.04 Z"/><text class="name" x="224" y="254.5" text-anchor="end">Q<tspan class="index" dy="3">2</tspan></text></g>
+<g class="device" data-name="M0" data-kind="nmos" data-pins="{&quot;D&quot;:[180,300],&quot;S&quot;:[180,360],&quot;G&quot;:[150,330]}"><title>M0 nmos 20/0.5</title><path class="symbol" d="M180,300 L180,319 L168.5,319"/><path class="symbol" d="M180,360 L180,341 L168.5,341"/><path class="plate" d="M168.5,315 L168.5,345"/><path class="plate" d="M162.5,318 L162.5,342"/><path class="symbol" d="M162.5,330 L150,330"/><path class="solid" d="M180,341 L172.5,337.85 L172.5,344.15 Z"/><text class="name" x="186" y="330" text-anchor="start">M<tspan class="index" dy="3">0</tspan></text><text class="value" x="186" y="341.5" text-anchor="start">20/0.5</text></g>
+</svg>

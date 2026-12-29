@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="370" height="316" viewBox="-25 -21 370 316">
+<style>
+.wire, .symbol, .plate, .port { fill: none; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.symbol { stroke-linejoin: miter; }
+.plate { stroke-width: 2; stroke-linecap: butt; }
+text { font-family: "STIX Two Text", "Times New Roman", "Liberation Serif", Times, serif; font-size: 13.5px; font-style: italic; }
+.index { font-size: 9.5px; font-style: normal; }
+.value { font-size: 9.5px; font-style: normal; }
+.pinName { font-size: 9px; font-style: normal; }
+.sign { font-size: 12px; font-style: normal; text-anchor: middle; }
+
+svg { background: #fff; }
+.background { fill: #fff; }
+.wire, .symbol { stroke: #000; }
+.plate { stroke: #000; }
+.solid, .junction { fill: #000; }
+.port { stroke: #000; fill: #fff; }
+text { fill: #000; }
+</style>
+<rect class="background" x="-25" y="-21" width="370" height="316"/>
+<line class="wire" data-net="vx" x1="140" y1="160" x2="140" y2="200"/>
+<line class="wire" data-net="vx" x1="130" y1="170" x2="140" y2="170"/>
+<line class="wire" data-net="vx" x1="130" y1="80" x2="150" y2="80"/>
+<line class="wire" data-net="vx" x1="130" y1="80" x2="130" y2="170"/>
+<line class="wire" data-net="vy" x1="50" y1="80" x2="50" y2="120"/>
+<line class="wire" data-net="vy" x1="50" y1="120" x2="140" y2="120"/>
+<line class="wire" data-net="g" x1="110" y1="50" x2="110" y2="100"/>
+<line class="wire" data-net="g" x1="80" y1="50" x2="120" y2="50"/>
+<line class="wire" data-net="g" x1="110" y1="100" x2="230" y2="100"/>
+<line class="wire" data-net="g" x1="220" y1="140" x2="230" y2="140"/>
+<line class="wire" data-net="g" x1="230" y1="50" x2="240" y2="50"/>
+<line class="wire" data-net="g" x1="230" y1="50" x2="230" y2="140"/>
+<line class="wire" data-net="vref" x1="270" y1="80" x2="270" y2="120"/>
+<line class="wire" data-net="vref" x1="270" y1="90" x2="280" y2="90"/>
+<line class="wire" data-net="ve2" x1="50" y1="180" x2="50" y2="200"/>
+<line class="wire" data-net="ve3" x1="270" y1="180" x2="270" y2="200"/>
+<circle class="junction" cx="140" cy="170" r="2.6"/>
+<circle class="junction" cx="50" cy="120" r="2.6"/>
+<circle class="junction" cx="110" cy="50" r="2.6"/>
+<circle class="junction" cx="230" cy="100" r="2.6"/>
+<circle class="junction" cx="270" cy="90" r="2.6"/>
+<g class="rail"><line class="wire" data-net="vdd" x1="150" y1="20" x2="150" y2="10"/><line class="wire" data-net="vdd" x1="50" y1="20" x2="50" y2="10"/><line class="wire" data-net="vdd" x1="270" y1="20" x2="270" y2="10"/><line class="wire" data-net="vdd" x1="30" y1="10" x2="290" y2="10"/><text class="name" x="294" y="14" text-anchor="start">V<tspan class="index" dy="3">DD</tspan></text></g>
+<g class="terminal" data-net="vss" data-at="140,260"><path class="symbol" d="M140,260 L140,260 L140,270"/><path class="symbol" d="M131,270 L149,270"/><path class="symbol" d="M134.5,273.5 L145.5,273.5"/><path class="symbol" d="M138,277 L142,277"/></g>
+<g class="terminal" data-net="vss" data-at="170,230"><path class="symbol" d="M170,230 L190,230 L190,240"/><path class="symbol" d="M181,240 L199,240"/><path class="symbol" d="M184.5,243.5 L195.5,243.5"/><path class="symbol" d="M188,247 L192,247"/></g>
+<g class="terminal" data-net="vss" data-at="50,260"><path class="symbol" d="M50,260 L50,260 L50,270"/><path class="symbol" d="M41,270 L59,270"/><path class="symbol" d="M44.5,273.5 L55.5,273.5"/><path class="symbol" d="M48,277 L52,277"/></g>
+<g class="terminal" data-net="vss" data-at="20,230"><path class="symbol" d="M20,230 L0,230 L0,240"/><path class="symbol" d="M-9,240 L9,240"/><path class="symbol" d="M-5.5,243.5 L5.5,243.5"/><path class="symbol" d="M-2,247 L2,247"/></g>
+<g class="terminal" data-net="vss" data-at="270,260"><path class="symbol" d="M270,260 L270,260 L270,270"/><path class="symbol" d="M261,270 L279,270"/><path class="symbol" d="M264.5,273.5 L275.5,273.5"/><path class="symbol" d="M268,277 L272,277"/></g>
+<g class="terminal" data-net="vss" data-at="300,230"><path class="symbol" d="M300,230 L320,230 L320,240"/><path class="symbol" d="M311,240 L329,240"/><path class="symbol" d="M314.5,243.5 L325.5,243.5"/><path class="symbol" d="M318,247 L322,247"/></g>
+<g class="terminal" data-net="vref" data-at="280,90"><circle class="port" cx="282.8" cy="90" r="2.8"/><text class="name" x="287.5" y="94" text-anchor="start">V<tspan class="index" dy="3">ref</tspan></text></g>
+<g class="device" data-name="A1" data-kind="opamp" data-pins="{&quot;inn&quot;:[140,160],&quot;inp&quot;:[140,120],&quot;out&quot;:[220,140]}"><title>A1 opamp</title><path class="symbol" d="M150,170 L210,140 L150,110 Z"/><path class="symbol" d="M140,160 L150,160"/><text class="sign" x="158" y="162">−</text><path class="symbol" d="M140,120 L150,120"/><text class="sign" x="158" y="126">+</text><path class="symbol" d="M220,140 L210,140"/><text class="name" x="192" y="114" text-anchor="start">A<tspan class="index" dy="3">1</tspan></text></g>
+<g class="device" data-name="M1" data-kind="pmos" data-pins="{&quot;S&quot;:[150,20],&quot;D&quot;:[150,80],&quot;G&quot;:[120,50]}"><title>M1 pmos 10/2</title><path class="symbol" d="M150,20 L150,39 L138.5,39"/><path class="symbol" d="M150,80 L150,61 L138.5,61"/><path class="plate" d="M138.5,35 L138.5,65"/><path class="plate" d="M132.5,38 L132.5,62"/><path class="symbol" d="M132.5,50 L120,50"/><path class="solid" d="M140,39 L147.5,42.15 L147.5,35.85 Z"/><text class="name" x="156" y="50" text-anchor="start">M<tspan class="index" dy="3">1</tspan></text><text class="value" x="156" y="61.5" text-anchor="start">10/2</text></g>
+<g class="device" data-name="M2" data-kind="pmos" data-pins="{&quot;S&quot;:[50,20],&quot;D&quot;:[50,80],&quot;G&quot;:[80,50]}"><title>M2 pmos 10/2</title><path class="symbol" d="M50,20 L50,39 L61.5,39"/><path class="symbol" d="M50,80 L50,61 L61.5,61"/><path class="plate" d="M61.5,35 L61.5,65"/><path class="plate" d="M67.5,38 L67.5,62"/><path class="symbol" d="M67.5,50 L80,50"/><path class="solid" d="M60,39 L52.5,42.15 L52.5,35.85 Z"/><text class="name" x="44" y="50" text-anchor="end">M<tspan class="index" dy="3">2</tspan></text><text class="value" x="44" y="61.5" text-anchor="end">10/2</text></g>
+<g class="device" data-name="M3" data-kind="pmos" data-pins="{&quot;S&quot;:[270,20],&quot;D&quot;:[270,80],&quot;G&quot;:[240,50]}"><title>M3 pmos 10/2</title><path class="symbol" d="M270,20 L270,39 L258.5,39"/><path class="symbol" d="M270,80 L270,61 L258.5,61"/><path class="plate" d="M258.5,35 L258.5,65"/><path class="plate" d="M252.5,38 L252.5,62"/><path class="symbol" d="M252.5,50 L240,50"/><path class="solid" d="M260,39 L267.5,42.15 L267.5,35.85 Z"/><text class="name" x="276" y="50" text-anchor="start">M<tspan class="index" dy="3">3</tspan></text><text class="value" x="276" y="61.5" text-anchor="start">10/2</text></g>
+<g class="device" data-name="R1" data-kind="res" data-pins="{&quot;P&quot;:[50,120],&quot;N&quot;:[50,180]}"><title>R1  10 k</title><path class="symbol" d="M50,120 L50,132 L56.5,135 L43.5,141 L56.5,147 L43.5,153 L56.5,159 L43.5,165 L50,168 L50,180"/><text class="name" x="62" y="150" text-anchor="start">R<tspan class="index" dy="3">1</tspan></text><text class="value" x="62" y="161.5" text-anchor="start">10 k</text></g>
+<g class="device" data-name="R2" data-kind="res" data-pins="{&quot;P&quot;:[270,120],&quot;N&quot;:[270,180]}"><title>R2  95 k</title><path class="symbol" d="M270,120 L270,132 L276.5,135 L263.5,141 L276.5,147 L263.5,153 L276.5,159 L263.5,165 L270,168 L270,180"/><text class="name" x="282" y="150" text-anchor="start">R<tspan class="index" dy="3">2</tspan></text><text class="value" x="282" y="161.5" text-anchor="start">95 k</text></g>
+<g class="device" data-name="Q1" data-kind="pnp" data-pins="{&quot;E&quot;:[140,200],&quot;C&quot;:[140,260],&quot;B&quot;:[170,230]}"><title>Q1 pnp</title><path class="plate" d="M155,216 L155,244"/><path class="symbol" d="M155,230 L170,230"/><path class="symbol" d="M140,200 L140,213 L155,224.5"/><path class="symbol" d="M140,260 L140,247 L155,235.5"/><path class="solid" d="M153.8,223.6 L145.93,221.54 L149.76,216.54 Z"/><text class="name" x="134" y="234.5" text-anchor="end">Q<tspan class="index" dy="3">1</tspan></text></g>
+<g class="device" data-name="Q2" data-kind="pnp" data-pins="{&quot;E&quot;:[50,200],&quot;C&quot;:[50,260],&quot;B&quot;:[20,230]}"><title>Q2 pnp ×8</title><path class="plate" d="M35,216 L35,244"/><path class="symbol" d="M35,230 L20,230"/><path class="symbol" d="M50,200 L50,213 L35,224.5"/><path class="symbol" d="M50,260 L50,247 L35,235.5"/><path class="solid" d="M36.2,223.6 L44.07,221.54 L40.24,216.54 Z"/><text class="name" x="56" y="230" text-anchor="start">Q<tspan class="index" dy="3">2</tspan></text><text class="value" x="56" y="241.5" text-anchor="start">×8</text></g>
+<g class="device" data-name="Q3" data-kind="pnp" data-pins="{&quot;E&quot;:[270,200],&quot;C&quot;:[270,260],&quot;B&quot;:[300,230]}"><title>Q3 pnp</title><path class="plate" d="M285,216 L285,244"/><path class="symbol" d="M285,230 L300,230"/><path class="symbol" d="M270,200 L270,213 L285,224.5"/><path class="symbol" d="M270,260 L270,247 L285,235.5"/><path class="solid" d="M283.8,223.6 L275.93,221.54 L279.76,216.54 Z"/><text class="name" x="264" y="234.5" text-anchor="end">Q<tspan class="index" dy="3">3</tspan></text></g>
+</svg>

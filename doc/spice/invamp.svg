@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="357.6" height="151.5" viewBox="-5.9 -11 357.6 151.5">
+<style>
+.wire, .symbol, .plate, .port { fill: none; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.symbol { stroke-linejoin: miter; }
+.plate { stroke-width: 2; stroke-linecap: butt; }
+text { font-family: "STIX Two Text", "Times New Roman", "Liberation Serif", Times, serif; font-size: 13.5px; font-style: italic; }
+.index { font-size: 9.5px; font-style: normal; }
+.value { font-size: 9.5px; font-style: normal; }
+.pinName { font-size: 9px; font-style: normal; }
+.sign { font-size: 12px; font-style: normal; text-anchor: middle; }
+
+svg { background: #fff; }
+.background { fill: #fff; }
+.wire, .symbol { stroke: #000; }
+.plate { stroke: #000; }
+.solid, .junction { fill: #000; }
+.port { stroke: #000; fill: #fff; }
+text { fill: #000; }
+</style>
+<rect class="background" x="-5.9" y="-11" width="357.6" height="151.5"/>
+<line class="wire" data-net="vin" x1="40" y1="100" x2="50" y2="100"/>
+<line class="wire" data-net="n" x1="110" y1="100" x2="290" y2="100"/>
+<line class="wire" data-net="n" x1="120" y1="60" x2="120" y2="100"/>
+<line class="wire" data-net="vout" x1="200" y1="40" x2="300" y2="40"/>
+<circle class="junction" cx="250" cy="100" r="2.6"/>
+<circle class="junction" cx="120" cy="100" r="2.6"/>
+<circle class="junction" cx="290" cy="40" r="2.6"/>
+<circle class="junction" cx="250" cy="40" r="2.6"/>
+<g class="terminal" data-net="0" data-at="120,20"><path class="symbol" d="M120,20 L100,20 L100,30"/><path class="symbol" d="M91,30 L109,30"/><path class="symbol" d="M94.5,33.5 L105.5,33.5"/><path class="symbol" d="M98,37 L102,37"/></g>
+<g class="terminal" data-net="vin" data-at="40,100"><circle class="port" cx="37.2" cy="100" r="2.8"/><text class="name" x="32.5" y="104" text-anchor="end">V<tspan class="index" dy="3">in</tspan></text></g>
+<g class="terminal" data-net="vout" data-at="300,40"><circle class="port" cx="302.8" cy="40" r="2.8"/><text class="name" x="307.5" y="44" text-anchor="start">V<tspan class="index" dy="3">out</tspan></text></g>
+<g class="device" data-name="R1" data-kind="res" data-pins="{&quot;P&quot;:[50,100],&quot;N&quot;:[110,100]}"><title>R1  10 k</title><path class="symbol" d="M50,100 L62,100 L65,106.5 L71,93.5 L77,106.5 L83,93.5 L89,106.5 L95,93.5 L98,100 L110,100"/><text class="name" x="80" y="85" text-anchor="middle">R<tspan class="index" dy="3">1</tspan></text><text class="value" x="80" y="122" text-anchor="middle">10 k</text></g>
+<g class="device" data-name="R2" data-kind="res" data-pins="{&quot;P&quot;:[290,100],&quot;N&quot;:[290,40]}"><title>R2  100 k</title><path class="symbol" d="M290,100 L290,88 L296.5,85 L283.5,79 L296.5,73 L283.5,67 L296.5,61 L283.5,55 L290,52 L290,40"/><text class="name" x="302" y="70" text-anchor="start">R<tspan class="index" dy="3">2</tspan></text><text class="value" x="302" y="81.5" text-anchor="start">100 k</text></g>
+<g class="device" data-name="C1" data-kind="cap" data-pins="{&quot;P&quot;:[250,100],&quot;N&quot;:[250,40]}"><title>C1  10 p</title><path class="symbol" d="M250,100 L250,73.5"/><path class="symbol" d="M250,40 L250,66.5"/><path class="plate" d="M262,73.5 L238,73.5"/><path class="plate" d="M262,66.5 L238,66.5"/><text class="name" x="234" y="70" text-anchor="end">C<tspan class="index" dy="3">1</tspan></text><text class="value" x="234" y="81.5" text-anchor="end">10 p</text></g>
+<g class="device" data-name="A1" data-kind="opamp" data-pins="{&quot;inp&quot;:[120,20],&quot;inn&quot;:[120,60],&quot;out&quot;:[200,40]}"><title>A1 opamp</title><path class="symbol" d="M130,70 L190,40 L130,10 Z"/><path class="symbol" d="M120,20 L130,20"/><text class="sign" x="138" y="26">+</text><path class="symbol" d="M120,60 L130,60"/><text class="sign" x="138" y="62">−</text><path class="symbol" d="M200,40 L190,40"/><text class="name" x="172" y="14" text-anchor="start">A<tspan class="index" dy="3">1</tspan></text></g>
+</svg>

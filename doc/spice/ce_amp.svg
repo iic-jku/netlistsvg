@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="467.3" height="336" viewBox="-5.4 -21 467.3 336">
+<style>
+.wire, .symbol, .plate, .port { fill: none; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.symbol { stroke-linejoin: miter; }
+.plate { stroke-width: 2; stroke-linecap: butt; }
+text { font-family: "STIX Two Text", "Times New Roman", "Liberation Serif", Times, serif; font-size: 13.5px; font-style: italic; }
+.index { font-size: 9.5px; font-style: normal; }
+.value { font-size: 9.5px; font-style: normal; }
+.pinName { font-size: 9px; font-style: normal; }
+.sign { font-size: 12px; font-style: normal; text-anchor: middle; }
+
+svg { background: #fff; }
+.background { fill: #fff; }
+.wire, .symbol { stroke: #000; }
+.plate { stroke: #000; }
+.solid, .junction { fill: #000; }
+.port { stroke: #000; fill: #fff; }
+text { fill: #000; }
+</style>
+<rect class="background" x="-5.4" y="-21" width="467.3" height="336"/>
+<line class="wire" data-net="in" x1="50" y1="180" x2="50" y2="220"/>
+<line class="wire" data-net="b" x1="110" y1="80" x2="110" y2="120"/>
+<line class="wire" data-net="b" x1="110" y1="110" x2="140" y2="110"/>
+<line class="wire" data-net="b" x1="50" y1="120" x2="110" y2="120"/>
+<line class="wire" data-net="b" x1="140" y1="110" x2="140" y2="150"/>
+<line class="wire" data-net="b" x1="140" y1="150" x2="150" y2="150"/>
+<line class="wire" data-net="out" x1="180" y1="120" x2="210" y2="120"/>
+<line class="wire" data-net="out" x1="180" y1="80" x2="180" y2="120"/>
+<line class="wire" data-net="e" x1="140" y1="220" x2="180" y2="220"/>
+<line class="wire" data-net="e" x1="180" y1="180" x2="180" y2="220"/>
+<line class="wire" data-net="load" x1="270" y1="120" x2="300" y2="120"/>
+<circle class="junction" cx="110" cy="110" r="2.6"/>
+<circle class="junction" cx="110" cy="120" r="2.6"/>
+<circle class="junction" cx="180" cy="120" r="2.6"/>
+<circle class="junction" cx="180" cy="220" r="2.6"/>
+<g class="rail"><line class="wire" data-net="vcc" x1="400" y1="20" x2="400" y2="10"/><line class="wire" data-net="vcc" x1="110" y1="20" x2="110" y2="10"/><line class="wire" data-net="vcc" x1="180" y1="20" x2="180" y2="10"/><line class="wire" data-net="vcc" x1="90" y1="10" x2="420" y2="10"/><text class="name" x="424" y="14" text-anchor="start">V<tspan class="index" dy="3">CC</tspan></text></g>
+<g class="terminal" data-net="0" data-at="400,80"><path class="symbol" d="M400,80 L400,80 L400,90"/><path class="symbol" d="M391,90 L409,90"/><path class="symbol" d="M394.5,93.5 L405.5,93.5"/><path class="symbol" d="M398,97 L402,97"/></g>
+<g class="terminal" data-net="0" data-at="50,280"><path class="symbol" d="M50,280 L50,280 L50,290"/><path class="symbol" d="M41,290 L59,290"/><path class="symbol" d="M44.5,293.5 L55.5,293.5"/><path class="symbol" d="M48,297 L52,297"/></g>
+<g class="terminal" data-net="0" data-at="110,180"><path class="symbol" d="M110,180 L110,180 L110,190"/><path class="symbol" d="M101,190 L119,190"/><path class="symbol" d="M104.5,193.5 L115.5,193.5"/><path class="symbol" d="M108,197 L112,197"/></g>
+<g class="terminal" data-net="0" data-at="180,280"><path class="symbol" d="M180,280 L180,280 L180,290"/><path class="symbol" d="M171,290 L189,290"/><path class="symbol" d="M174.5,293.5 L185.5,293.5"/><path class="symbol" d="M178,297 L182,297"/></g>
+<g class="terminal" data-net="0" data-at="140,280"><path class="symbol" d="M140,280 L140,280 L140,290"/><path class="symbol" d="M131,290 L149,290"/><path class="symbol" d="M134.5,293.5 L145.5,293.5"/><path class="symbol" d="M138,297 L142,297"/></g>
+<g class="terminal" data-net="0" data-at="300,180"><path class="symbol" d="M300,180 L300,180 L300,190"/><path class="symbol" d="M291,190 L309,190"/><path class="symbol" d="M294.5,193.5 L305.5,193.5"/><path class="symbol" d="M298,197 L302,197"/></g>
+<g class="device" data-name="VCC" data-kind="vsource" data-pins="{&quot;P&quot;:[400,20],&quot;N&quot;:[400,80]}"><title>VCC  12</title><path class="symbol" d="M400,20 L400,36"/><path class="symbol" d="M400,80 L400,64"/><circle class="symbol" cx="400" cy="50" r="14"/><text class="sign" x="400" y="48">+</text><text class="sign" x="400" y="60">−</text><text class="name" x="382" y="50" text-anchor="end">V<tspan class="index" dy="3">CC</tspan></text><text class="value" x="382" y="61.5" text-anchor="end">12</text></g>
+<g class="device" data-name="Vin" data-kind="vsource" data-pins="{&quot;P&quot;:[50,220],&quot;N&quot;:[50,280]}"><title>Vin  AC 1</title><path class="symbol" d="M50,220 L50,236"/><path class="symbol" d="M50,280 L50,264"/><circle class="symbol" cx="50" cy="250" r="14"/><text class="sign" x="50" y="248">+</text><text class="sign" x="50" y="260">−</text><text class="name" x="32" y="250" text-anchor="end">V<tspan class="index" dy="3">in</tspan></text><text class="value" x="32" y="261.5" text-anchor="end">AC 1</text></g>
+<g class="device" data-name="C1" data-kind="cap" data-pins="{&quot;P&quot;:[50,180],&quot;N&quot;:[50,120]}"><title>C1  10 µ</title><path class="symbol" d="M50,180 L50,153.5"/><path class="symbol" d="M50,120 L50,146.5"/><path class="plate" d="M62,153.5 L38,153.5"/><path class="plate" d="M62,146.5 L38,146.5"/><text class="name" x="34" y="150" text-anchor="end">C<tspan class="index" dy="3">1</tspan></text><text class="value" x="34" y="161.5" text-anchor="end">10 µ</text></g>
+<g class="device" data-name="R1" data-kind="res" data-pins="{&quot;P&quot;:[110,20],&quot;N&quot;:[110,80]}"><title>R1  47 k</title><path class="symbol" d="M110,20 L110,32 L116.5,35 L103.5,41 L116.5,47 L103.5,53 L116.5,59 L103.5,65 L110,68 L110,80"/><text class="name" x="122" y="50" text-anchor="start">R<tspan class="index" dy="3">1</tspan></text><text class="value" x="122" y="61.5" text-anchor="start">47 k</text></g>
+<g class="device" data-name="R2" data-kind="res" data-pins="{&quot;P&quot;:[110,120],&quot;N&quot;:[110,180]}"><title>R2  10 k</title><path class="symbol" d="M110,120 L110,132 L103.5,135 L116.5,141 L103.5,147 L116.5,153 L103.5,159 L116.5,165 L110,168 L110,180"/><text class="name" x="98" y="150" text-anchor="end">R<tspan class="index" dy="3">2</tspan></text><text class="value" x="98" y="161.5" text-anchor="end">10 k</text></g>
+<g class="device" data-name="RC" data-kind="res" data-pins="{&quot;P&quot;:[180,20],&quot;N&quot;:[180,80]}"><title>RC  3.3 k</title><path class="symbol" d="M180,20 L180,32 L186.5,35 L173.5,41 L186.5,47 L173.5,53 L186.5,59 L173.5,65 L180,68 L180,80"/><text class="name" x="192" y="50" text-anchor="start">R<tspan class="index" dy="3">C</tspan></text><text class="value" x="192" y="61.5" text-anchor="start">3.3 k</text></g>
+<g class="device" data-name="RE" data-kind="res" data-pins="{&quot;P&quot;:[180,220],&quot;N&quot;:[180,280]}"><title>RE  1 k</title><path class="symbol" d="M180,220 L180,232 L186.5,235 L173.5,241 L186.5,247 L173.5,253 L186.5,259 L173.5,265 L180,268 L180,280"/><text class="name" x="192" y="250" text-anchor="start">R<tspan class="index" dy="3">E</tspan></text><text class="value" x="192" y="261.5" text-anchor="start">1 k</text></g>
+<g class="device" data-name="CE" data-kind="cap" data-pins="{&quot;P&quot;:[140,220],&quot;N&quot;:[140,280]}"><title>CE  100 µ</title><path class="symbol" d="M140,220 L140,246.5"/><path class="symbol" d="M140,280 L140,253.5"/><path class="plate" d="M152,246.5 L128,246.5"/><path class="plate" d="M152,253.5 L128,253.5"/><text class="name" x="124" y="250" text-anchor="end">C<tspan class="index" dy="3">E</tspan></text><text class="value" x="124" y="261.5" text-anchor="end">100 µ</text></g>
+<g class="device" data-name="Q1" data-kind="npn" data-pins="{&quot;C&quot;:[180,120],&quot;E&quot;:[180,180],&quot;B&quot;:[150,150]}"><title>Q1 2N3904</title><path class="plate" d="M165,136 L165,164"/><path class="symbol" d="M165,150 L150,150"/><path class="symbol" d="M180,120 L180,133 L165,144.5"/><path class="symbol" d="M180,180 L180,167 L165,155.5"/><path class="solid" d="M178.8,166.1 L174.76,159.04 L170.93,164.04 Z"/><text class="name" x="186" y="154.5" text-anchor="start">Q<tspan class="index" dy="3">1</tspan></text></g>
+<g class="device" data-name="C2" data-kind="cap" data-pins="{&quot;P&quot;:[210,120],&quot;N&quot;:[270,120]}"><title>C2  10 µ</title><path class="symbol" d="M210,120 L236.5,120"/><path class="symbol" d="M270,120 L243.5,120"/><path class="plate" d="M236.5,108 L236.5,132"/><path class="plate" d="M243.5,108 L243.5,132"/><text class="name" x="240" y="105" text-anchor="middle">C<tspan class="index" dy="3">2</tspan></text><text class="value" x="240" y="142" text-anchor="middle">10 µ</text></g>
+<g class="device" data-name="RL" data-kind="res" data-pins="{&quot;P&quot;:[300,120],&quot;N&quot;:[300,180]}"><title>RL  10 k</title><path class="symbol" d="M300,120 L300,132 L306.5,135 L293.5,141 L306.5,147 L293.5,153 L306.5,159 L293.5,165 L300,168 L300,180"/><text class="name" x="312" y="150" text-anchor="start">R<tspan class="index" dy="3">L</tspan></text><text class="value" x="312" y="161.5" text-anchor="start">10 k</text></g>
+</svg>

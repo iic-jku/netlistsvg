@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="496.5" height="396" viewBox="-14.6 -21 496.5 396">
+<style>
+.wire, .symbol, .plate, .port { fill: none; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.symbol { stroke-linejoin: miter; }
+.plate { stroke-width: 2; stroke-linecap: butt; }
+text { font-family: "STIX Two Text", "Times New Roman", "Liberation Serif", Times, serif; font-size: 13.5px; font-style: italic; }
+.index { font-size: 9.5px; font-style: normal; }
+.value { font-size: 9.5px; font-style: normal; }
+.pinName { font-size: 9px; font-style: normal; }
+.sign { font-size: 12px; font-style: normal; text-anchor: middle; }
+
+svg { background: #fff; }
+.background { fill: #fff; }
+.wire, .symbol { stroke: #000; }
+.plate { stroke: #000; }
+.solid, .junction { fill: #000; }
+.port { stroke: #000; fill: #fff; }
+text { fill: #000; }
+</style>
+<rect class="background" x="-14.6" y="-21" width="496.5" height="396"/>
+<line class="wire" data-net="a" x1="170" y1="180" x2="170" y2="200"/>
+<line class="wire" data-net="p" x1="170" y1="260" x2="290" y2="260"/>
+<line class="wire" data-net="p" x1="230" y1="260" x2="230" y2="280"/>
+<line class="wire" data-net="vinp" x1="130" y1="230" x2="140" y2="230"/>
+<line class="wire" data-net="b" x1="290" y1="180" x2="290" y2="200"/>
+<line class="wire" data-net="vinn" x1="320" y1="230" x2="330" y2="230"/>
+<line class="wire" data-net="voutn" x1="170" y1="80" x2="170" y2="120"/>
+<line class="wire" data-net="voutn" x1="40" y1="80" x2="170" y2="80"/>
+<line class="wire" data-net="voutn" x1="160" y1="100" x2="170" y2="100"/>
+<line class="wire" data-net="voutp" x1="290" y1="100" x2="300" y2="100"/>
+<line class="wire" data-net="voutp" x1="290" y1="80" x2="420" y2="80"/>
+<line class="wire" data-net="voutp" x1="290" y1="80" x2="290" y2="120"/>
+<line class="wire" data-net="voutp" x1="290" y1="110" x2="200" y2="150"/>
+<line class="wire" data-net="voutn" x1="170" y1="110" x2="260" y2="150"/>
+<line class="wire" data-net="voutp" x1="290" y1="90" x2="200" y2="50"/>
+<line class="wire" data-net="voutn" x1="170" y1="90" x2="260" y2="50"/>
+<circle class="junction" cx="230" cy="260" r="2.6"/>
+<circle class="junction" cx="170" cy="110" r="2.6"/>
+<circle class="junction" cx="170" cy="100" r="2.6"/>
+<circle class="junction" cx="170" cy="90" r="2.6"/>
+<circle class="junction" cx="170" cy="80" r="2.6"/>
+<circle class="junction" cx="290" cy="110" r="2.6"/>
+<circle class="junction" cx="290" cy="100" r="2.6"/>
+<circle class="junction" cx="290" cy="90" r="2.6"/>
+<circle class="junction" cx="290" cy="80" r="2.6"/>
+<g class="rail"><line class="wire" data-net="vdd" x1="170" y1="20" x2="170" y2="10"/><line class="wire" data-net="vdd" x1="290" y1="20" x2="290" y2="10"/><line class="wire" data-net="vdd" x1="40" y1="20" x2="40" y2="10"/><line class="wire" data-net="vdd" x1="420" y1="20" x2="420" y2="10"/><line class="wire" data-net="vdd" x1="20" y1="10" x2="440" y2="10"/><text class="name" x="444" y="14" text-anchor="start">V<tspan class="index" dy="3">DD</tspan></text></g>
+<g class="terminal" data-net="vss" data-at="230,340"><path class="symbol" d="M230,340 L230,340 L230,350"/><path class="symbol" d="M221,350 L239,350"/><path class="symbol" d="M224.5,353.5 L235.5,353.5"/><path class="symbol" d="M228,357 L232,357"/></g>
+<g class="terminal" data-net="clk" data-at="200,310"><text class="name" x="196.5" y="314" text-anchor="end">clk</text></g>
+<g class="terminal" data-net="clk" data-at="70,50"><text class="name" x="73.5" y="54" text-anchor="start">clk</text></g>
+<g class="terminal" data-net="clk" data-at="390,50"><text class="name" x="386.5" y="54" text-anchor="end">clk</text></g>
+<g class="terminal" data-net="vinp" data-at="130,230"><circle class="port" cx="127.2" cy="230" r="2.8"/><text class="name" x="122.5" y="234" text-anchor="end">V<tspan class="index" dy="3">inp</tspan></text></g>
+<g class="terminal" data-net="vinn" data-at="330,230"><circle class="port" cx="332.8" cy="230" r="2.8"/><text class="name" x="337.5" y="234" text-anchor="start">V<tspan class="index" dy="3">inn</tspan></text></g>
+<g class="terminal" data-net="voutn" data-at="160,100"><circle class="port" cx="157.2" cy="100" r="2.8"/><text class="name" x="152.5" y="104" text-anchor="end">V<tspan class="index" dy="3">outn</tspan></text></g>
+<g class="terminal" data-net="voutp" data-at="300,100"><circle class="port" cx="302.8" cy="100" r="2.8"/><text class="name" x="307.5" y="104" text-anchor="start">V<tspan class="index" dy="3">outp</tspan></text></g>
+<g class="device" data-name="M1" data-kind="nmos" data-pins="{&quot;D&quot;:[170,200],&quot;S&quot;:[170,260],&quot;G&quot;:[140,230]}"><title>M1 nmos 4/0.13</title><path class="symbol" d="M170,200 L170,219 L158.5,219"/><path class="symbol" d="M170,260 L170,241 L158.5,241"/><path class="plate" d="M158.5,215 L158.5,245"/><path class="plate" d="M152.5,218 L152.5,242"/><path class="symbol" d="M152.5,230 L140,230"/><path class="solid" d="M170,241 L162.5,237.85 L162.5,244.15 Z"/><text class="name" x="176" y="230" text-anchor="start">M<tspan class="index" dy="3">1</tspan></text><text class="value" x="176" y="241.5" text-anchor="start">4/0.13</text></g>
+<g class="device" data-name="M2" data-kind="nmos" data-pins="{&quot;D&quot;:[290,200],&quot;S&quot;:[290,260],&quot;G&quot;:[320,230]}"><title>M2 nmos 4/0.13</title><path class="symbol" d="M290,200 L290,219 L301.5,219"/><path class="symbol" d="M290,260 L290,241 L301.5,241"/><path class="plate" d="M301.5,215 L301.5,245"/><path class="plate" d="M307.5,218 L307.5,242"/><path class="symbol" d="M307.5,230 L320,230"/><path class="solid" d="M290,241 L297.5,237.85 L297.5,244.15 Z"/><text class="name" x="284" y="230" text-anchor="end">M<tspan class="index" dy="3">2</tspan></text><text class="value" x="284" y="241.5" text-anchor="end">4/0.13</text></g>
+<g class="device" data-name="M3" data-kind="nmos" data-pins="{&quot;D&quot;:[170,120],&quot;S&quot;:[170,180],&quot;G&quot;:[200,150]}"><title>M3 nmos 2/0.13</title><path class="symbol" d="M170,120 L170,139 L181.5,139"/><path class="symbol" d="M170,180 L170,161 L181.5,161"/><path class="plate" d="M181.5,135 L181.5,165"/><path class="plate" d="M187.5,138 L187.5,162"/><path class="symbol" d="M187.5,150 L200,150"/><path class="solid" d="M170,161 L177.5,157.85 L177.5,164.15 Z"/><text class="name" x="164" y="150" text-anchor="end">M<tspan class="index" dy="3">3</tspan></text><text class="value" x="164" y="161.5" text-anchor="end">2/0.13</text></g>
+<g class="device" data-name="M4" data-kind="nmos" data-pins="{&quot;D&quot;:[290,120],&quot;S&quot;:[290,180],&quot;G&quot;:[260,150]}"><title>M4 nmos 2/0.13</title><path class="symbol" d="M290,120 L290,139 L278.5,139"/><path class="symbol" d="M290,180 L290,161 L278.5,161"/><path class="plate" d="M278.5,135 L278.5,165"/><path class="plate" d="M272.5,138 L272.5,162"/><path class="symbol" d="M272.5,150 L260,150"/><path class="solid" d="M290,161 L282.5,157.85 L282.5,164.15 Z"/><text class="name" x="296" y="150" text-anchor="start">M<tspan class="index" dy="3">4</tspan></text><text class="value" x="296" y="161.5" text-anchor="start">2/0.13</text></g>
+<g class="device" data-name="M5" data-kind="pmos" data-pins="{&quot;S&quot;:[170,20],&quot;D&quot;:[170,80],&quot;G&quot;:[200,50]}"><title>M5 pmos 2/0.13</title><path class="symbol" d="M170,20 L170,39 L181.5,39"/><path class="symbol" d="M170,80 L170,61 L181.5,61"/><path class="plate" d="M181.5,35 L181.5,65"/><path class="plate" d="M187.5,38 L187.5,62"/><path class="symbol" d="M187.5,50 L200,50"/><path class="solid" d="M180,39 L172.5,42.15 L172.5,35.85 Z"/><text class="name" x="164" y="50" text-anchor="end">M<tspan class="index" dy="3">5</tspan></text><text class="value" x="164" y="61.5" text-anchor="end">2/0.13</text></g>
+<g class="device" data-name="M6" data-kind="pmos" data-pins="{&quot;S&quot;:[290,20],&quot;D&quot;:[290,80],&quot;G&quot;:[260,50]}"><title>M6 pmos 2/0.13</title><path class="symbol" d="M290,20 L290,39 L278.5,39"/><path class="symbol" d="M290,80 L290,61 L278.5,61"/><path class="plate" d="M278.5,35 L278.5,65"/><path class="plate" d="M272.5,38 L272.5,62"/><path class="symbol" d="M272.5,50 L260,50"/><path class="solid" d="M280,39 L287.5,42.15 L287.5,35.85 Z"/><text class="name" x="296" y="50" text-anchor="start">M<tspan class="index" dy="3">6</tspan></text><text class="value" x="296" y="61.5" text-anchor="start">2/0.13</text></g>
+<g class="device" data-name="M7" data-kind="nmos" data-pins="{&quot;D&quot;:[230,280],&quot;S&quot;:[230,340],&quot;G&quot;:[200,310]}"><title>M7 nmos 4/0.13</title><path class="symbol" d="M230,280 L230,299 L218.5,299"/><path class="symbol" d="M230,340 L230,321 L218.5,321"/><path class="plate" d="M218.5,295 L218.5,325"/><path class="plate" d="M212.5,298 L212.5,322"/><path class="symbol" d="M212.5,310 L200,310"/><path class="solid" d="M230,321 L222.5,317.85 L222.5,324.15 Z"/><text class="name" x="236" y="310" text-anchor="start">M<tspan class="index" dy="3">7</tspan></text><text class="value" x="236" y="321.5" text-anchor="start">4/0.13</text></g>
+<g class="device" data-name="MS1" data-kind="pmos" data-pins="{&quot;S&quot;:[40,20],&quot;D&quot;:[40,80],&quot;G&quot;:[70,50]}"><title>MS1 pmos 1/0.13</title><path class="symbol" d="M40,20 L40,39 L51.5,39"/><path class="symbol" d="M40,80 L40,61 L51.5,61"/><path class="plate" d="M51.5,35 L51.5,65"/><path class="plate" d="M57.5,38 L57.5,62"/><path class="symbol" d="M57.5,50 L70,50"/><path class="solid" d="M50,39 L42.5,42.15 L42.5,35.85 Z"/><text class="name" x="34" y="50" text-anchor="end">M<tspan class="index" dy="3">S1</tspan></text><text class="value" x="34" y="61.5" text-anchor="end">1/0.13</text></g>
+<g class="device" data-name="MS2" data-kind="pmos" data-pins="{&quot;S&quot;:[420,20],&quot;D&quot;:[420,80],&quot;G&quot;:[390,50]}"><title>MS2 pmos 1/0.13</title><path class="symbol" d="M420,20 L420,39 L408.5,39"/><path class="symbol" d="M420,80 L420,61 L408.5,61"/><path class="plate" d="M408.5,35 L408.5,65"/><path class="plate" d="M402.5,38 L402.5,62"/><path class="symbol" d="M402.5,50 L390,50"/><path class="solid" d="M410,39 L417.5,42.15 L417.5,35.85 Z"/><text class="name" x="426" y="50" text-anchor="start">M<tspan class="index" dy="3">S2</tspan></text><text class="value" x="426" y="61.5" text-anchor="start">1/0.13</text></g>
+</svg>

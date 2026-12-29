@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="319.4" height="396" viewBox="-1.7 -21 319.4 396">
+<style>
+.wire, .symbol, .plate, .port { fill: none; stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; }
+.symbol { stroke-linejoin: miter; }
+.plate { stroke-width: 2; stroke-linecap: butt; }
+text { font-family: "STIX Two Text", "Times New Roman", "Liberation Serif", Times, serif; font-size: 13.5px; font-style: italic; }
+.index { font-size: 9.5px; font-style: normal; }
+.value { font-size: 9.5px; font-style: normal; }
+.pinName { font-size: 9px; font-style: normal; }
+.sign { font-size: 12px; font-style: normal; text-anchor: middle; }
+
+svg { background: #fff; }
+.background { fill: #fff; }
+.wire, .symbol { stroke: #000; }
+.plate { stroke: #000; }
+.solid, .junction { fill: #000; }
+.port { stroke: #000; fill: #fff; }
+text { fill: #000; }
+</style>
+<rect class="background" x="-1.7" y="-21" width="319.4" height="396"/>
+<line class="wire" data-net="rfin" x1="50" y1="230" x2="60" y2="230"/>
+<line class="wire" data-net="g" x1="120" y1="230" x2="160" y2="230"/>
+<line class="wire" data-net="g" x1="130" y1="230" x2="130" y2="280"/>
+<line class="wire" data-net="g" x1="120" y1="280" x2="130" y2="280"/>
+<line class="wire" data-net="d1" x1="190" y1="180" x2="190" y2="200"/>
+<line class="wire" data-net="s" x1="190" y1="260" x2="190" y2="280"/>
+<line class="wire" data-net="rfout" x1="190" y1="110" x2="200" y2="110"/>
+<line class="wire" data-net="rfout" x1="190" y1="80" x2="250" y2="80"/>
+<line class="wire" data-net="rfout" x1="190" y1="80" x2="190" y2="120"/>
+<line class="wire" data-net="vb2" x1="150" y1="150" x2="160" y2="150"/>
+<line class="wire" data-net="vb1" x1="120" y1="340" x2="130" y2="340"/>
+<circle class="junction" cx="130" cy="230" r="2.6"/>
+<circle class="junction" cx="190" cy="110" r="2.6"/>
+<circle class="junction" cx="190" cy="80" r="2.6"/>
+<g class="rail"><line class="wire" data-net="vdd!" x1="250" y1="20" x2="250" y2="10"/><line class="wire" data-net="vdd!" x1="190" y1="20" x2="190" y2="10"/><line class="wire" data-net="vdd!" x1="170" y1="10" x2="270" y2="10"/><text class="name" x="274" y="14" text-anchor="start">V<tspan class="index" dy="3">DD</tspan></text></g>
+<g class="terminal" data-net="gnd!" data-at="190,340"><path class="symbol" d="M190,340 L190,340 L190,350"/><path class="symbol" d="M181,350 L199,350"/><path class="symbol" d="M184.5,353.5 L195.5,353.5"/><path class="symbol" d="M188,357 L192,357"/></g>
+<g class="terminal" data-net="rfin" data-at="50,230"><circle class="port" cx="47.2" cy="230" r="2.8"/><text class="name" x="42.5" y="234" text-anchor="end">rfin</text></g>
+<g class="terminal" data-net="rfout" data-at="200,110"><circle class="port" cx="202.8" cy="110" r="2.8"/><text class="name" x="207.5" y="114" text-anchor="start">rfout</text></g>
+<g class="terminal" data-net="vb2" data-at="150,150"><circle class="port" cx="147.2" cy="150" r="2.8"/><text class="name" x="142.5" y="154" text-anchor="end">V<tspan class="index" dy="3">b2</tspan></text></g>
+<g class="terminal" data-net="vb1" data-at="130,340"><circle class="port" cx="132.8" cy="340" r="2.8"/><text class="name" x="137.5" y="344" text-anchor="start">V<tspan class="index" dy="3">b1</tspan></text></g>
+<g class="device" data-name="Lg" data-kind="ind" data-pins="{&quot;P&quot;:[60,230],&quot;N&quot;:[120,230]}"><title>Lg inductor 4 n</title><path class="symbol" d="M60,230 L70,230"/><path class="symbol" d="M70,230 A5,5 0 0 0 80,230 A5,5 0 0 0 90,230 A5,5 0 0 0 100,230 A5,5 0 0 0 110,230"/><path class="symbol" d="M110,230 L120,230"/><text class="name" x="90" y="215" text-anchor="middle">L<tspan class="index" dy="3">g</tspan></text><text class="value" x="90" y="252" text-anchor="middle">4 n</text></g>
+<g class="device" data-name="M1" data-kind="nmos" data-pins="{&quot;D&quot;:[190,200],&quot;S&quot;:[190,260],&quot;G&quot;:[160,230]}"><title>M1 nmos 60/0.13</title><path class="symbol" d="M190,200 L190,219 L178.5,219"/><path class="symbol" d="M190,260 L190,241 L178.5,241"/><path class="plate" d="M178.5,215 L178.5,245"/><path class="plate" d="M172.5,218 L172.5,242"/><path class="symbol" d="M172.5,230 L160,230"/><path class="solid" d="M190,241 L182.5,237.85 L182.5,244.15 Z"/><text class="name" x="196" y="230" text-anchor="start">M<tspan class="index" dy="3">1</tspan></text><text class="value" x="196" y="241.5" text-anchor="start">60/0.13</text></g>
+<g class="device" data-name="M2" data-kind="nmos" data-pins="{&quot;D&quot;:[190,120],&quot;S&quot;:[190,180],&quot;G&quot;:[160,150]}"><title>M2 nmos 60/0.13</title><path class="symbol" d="M190,120 L190,139 L178.5,139"/><path class="symbol" d="M190,180 L190,161 L178.5,161"/><path class="plate" d="M178.5,135 L178.5,165"/><path class="plate" d="M172.5,138 L172.5,162"/><path class="symbol" d="M172.5,150 L160,150"/><path class="solid" d="M190,161 L182.5,157.85 L182.5,164.15 Z"/><text class="name" x="196" y="150" text-anchor="start">M<tspan class="index" dy="3">2</tspan></text><text class="value" x="196" y="161.5" text-anchor="start">60/0.13</text></g>
+<g class="device" data-name="Ls" data-kind="ind" data-pins="{&quot;P&quot;:[190,280],&quot;N&quot;:[190,340]}"><title>Ls inductor 300 p</title><path class="symbol" d="M190,280 L190,290"/><path class="symbol" d="M190,290 A5,5 0 0 1 190,300 A5,5 0 0 1 190,310 A5,5 0 0 1 190,320 A5,5 0 0 1 190,330"/><path class="symbol" d="M190,330 L190,340"/><text class="name" x="202" y="310" text-anchor="start">L<tspan class="index" dy="3">s</tspan></text><text class="value" x="202" y="321.5" text-anchor="start">300 p</text></g>
+<g class="device" data-name="Ld" data-kind="ind" data-pins="{&quot;P&quot;:[250,20],&quot;N&quot;:[250,80]}"><title>Ld inductor 2 n</title><path class="symbol" d="M250,20 L250,30"/><path class="symbol" d="M250,30 A5,5 0 0 0 250,40 A5,5 0 0 0 250,50 A5,5 0 0 0 250,60 A5,5 0 0 0 250,70"/><path class="symbol" d="M250,70 L250,80"/><text class="name" x="238" y="50" text-anchor="end">L<tspan class="index" dy="3">d</tspan></text><text class="value" x="238" y="61.5" text-anchor="end">2 n</text></g>
+<g class="device" data-name="Cd" data-kind="cap" data-pins="{&quot;P&quot;:[190,20],&quot;N&quot;:[190,80]}"><title>Cd capacitor 150 f</title><path class="symbol" d="M190,20 L190,46.5"/><path class="symbol" d="M190,80 L190,53.5"/><path class="plate" d="M202,46.5 L178,46.5"/><path class="plate" d="M202,53.5 L178,53.5"/><text class="name" x="174" y="50" text-anchor="end">C<tspan class="index" dy="3">d</tspan></text><text class="value" x="174" y="61.5" text-anchor="end">150 f</text></g>
+<g class="device" data-name="Rb" data-kind="res" data-pins="{&quot;P&quot;:[120,340],&quot;N&quot;:[120,280]}"><title>Rb resistor 10 k</title><path class="symbol" d="M120,340 L120,328 L113.5,325 L126.5,319 L113.5,313 L126.5,307 L113.5,301 L126.5,295 L120,292 L120,280"/><text class="name" x="108" y="310" text-anchor="end">R<tspan class="index" dy="3">b</tspan></text><text class="value" x="108" y="321.5" text-anchor="end">10 k</text></g>
+</svg>

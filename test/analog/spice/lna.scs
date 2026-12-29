@@ -1,0 +1,11 @@
+// Cascode LNA with inductive degeneration
+simulator lang=spectre
+subckt lna (rfin rfout vb1 vb2 vdd! gnd!)
+Lg (rfin g) inductor l=4n
+M1 (d1 g s gnd!) nmos w=60u l=130n
+M2 (rfout vb2 d1 gnd!) nmos w=60u l=130n
+Ls (s gnd!) inductor l=300p
+Ld (vdd! rfout) inductor l=2n
+Cd (vdd! rfout) capacitor c=150f
+Rb (vb1 g) resistor r=10K
+ends lna

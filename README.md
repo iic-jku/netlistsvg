@@ -1,465 +1,103 @@
-[![Linux Build Status](https://travis-ci.org/nturley/netlistsvg.svg?branch=master)](https://travis-ci.org/nturley/netlistsvg)
-[![Windows Build status](https://ci.appveyor.com/api/projects/status/heijuq5nhw9m7rib/branch/master?svg=true)](https://ci.appveyor.com/project/nturley/netlistsvg/branch/master)
-[![Gitter chat](https://badges.gitter.im/nturley/netlistsvg.png)](https://gitter.im/netlistsvg)
-[![npm version](https://badge.fury.io/js/netlistsvg.svg)](https://badge.fury.io/js/netlistsvg)
-![npm](https://img.shields.io/npm/dm/netlistsvg.svg)
-
 # netlistsvg
-draws an SVG schematic from a [yosys](https://github.com/yosyshq/yosys) JSON netlist. This can be generated [the `write_json` command](https://yosyshq.readthedocs.io/projects/yosys/en/latest/cmd/write_json.html). It uses [elkjs](https://github.com/OpenKieler/elkjs) for layout.
 
-You can see an online demo [here](https://nturley.github.io/netlistsvg)
+Draws schematics as SVG, from three kinds of netlists:
 
-# Installation/Usage Instructions
+- **Yosys JSON** (`write_json`): digital netlists, with [ELK](https://github.com/kieler/elkjs) for the layout.
+- **SPICE** (ngspice, HSPICE, CDL, xschem) and **Spectre**: transistor-level circuits, drawn like in an analog textbook.
 
-## Command Line Interface
-Install nodejs if isn't already installed.
+This is the fork of [nturley/netlistsvg](https://github.com/nturley/netlistsvg) that is used in [IIC-OSIC-TOOLS](https://github.com/iic-jku/IIC-OSIC-TOOLS). The branch `iic-jku` has the changes, `master` follows the original.
 
-To install the latest version from npm:
+| Miller amplifier from SPICE | StrongARM comparator from SPICE |
+|---|---|
+| ![Miller amplifier](doc/spice/miller.svg) | ![StrongARM comparator](doc/spice/strongarm.svg) |
+
+| Gilbert cell from Spectre | Folded cascode from SPICE |
+|---|---|
+| ![Gilbert cell](doc/spice/gilbert.svg) | ![Folded cascode](doc/spice/folded.svg) |
+
+A counter from Yosys:
+
+![Counter](doc/up3down5.svg)
+
+# Installation
+
+Node.js 18 or newer is needed.
+
 ```sh
-npm install -g netlistsvg
-```
-
-To install the latest version from source:
-```sh
-git clone https://github.com/nturley/netlistsvg
+git clone -b iic-jku https://github.com/iic-jku/netlistsvg
 cd netlistsvg
-npm install # install dependencies
-sudo npm install -g . # install netlistsvg to system
-
-sudo npm uninstall -g netlistsvg # uninstall from system
+npm ci
+npm install -g .
 ```
 
-You can execute netlistsvg like this.
-```
-netlistsvg input_json_file [-o output_svg_file] [--skin skin_file]
-```
-The default value for the output file is out.svg.
+# Usage
 
-Should work on Linux, OSX, and Windows. Running the build scripts (makefiles and the web demo) is easiest on Linux and OSX.
-
-## Web bundle
-
-I have a web bundle hosted on github pages here: https://nturley.github.io/netlistsvg/built/netlistsvg.bundle.js
-It doesn't wrap ELKjs, so you'll need to include it separately. ELK creates a global variable, so you'll need to include ELKjs before netlistsvg.
-
-In HTML it would look something like this
-```html
-<script type="text/javascript" src="https://nturley.github.io/netlistsvg/elk.bundled.js"></script>
-<script type="text/javascript" src="https://nturley.github.io/netlistsvg/built/netlistsvg.bundle.js"></script>
+```sh
+netlistsvg design.json -o design.svg
+netlistsvg amplifier.sp --top ota -o ota.svg
 ```
 
-On ObservableHQ, you can require it like this.
+A file with JSON content is a Yosys netlist, all others are SPICE or Spectre. `netlistsvg --help` lists all options.
 
-```javascript
-netlistsvg = {
-  var ELK = await require('https://nturley.github.io/netlistsvg/elk.bundled.js')
-  window.ELK = ELK
-  return require('https://nturley.github.io/netlistsvg/built/netlistsvg.bundle.js')
-}
+| Option | |
+|---|---|
+| `-o <file>` | output file, `out.svg` without it |
+| `--top <name>` | module or subcircuit to draw |
+| `--theme light\|dark\|auto` | colors, `auto` follows the setting of the browser |
+| `--label a,b` | draw these nets as names at the pins instead of wires |
+
+## Yosys netlists
+
+| Option | |
+|---|---|
+| `--skin <file>` | SVG file with the symbols |
+| `--hide clk,rst_n` | leave out these nets |
+| `--label-fanout <n>` | draw nets with more loads than this as names |
+| `--net-names` | write the names of the nets at the wires |
+| `--parameters` | write the parameters of the cells below their boxes |
+| `--expand <n>\|all\|<names>` | draw submodules inside of their boxes |
+| `--no-fuse` | draw constants as cells, and not inside of the operator (`+ 1`) |
+| `--elk <option>=<value>` | [layout option](https://eclipse.dev/elk/reference/options.html), such as `aspectRatio=1.5` |
+| `--dump-layout before\|after`, `--layout <file>` | write the graph with or without the layout, and draw an edited one |
+
+## SPICE and Spectre netlists
+
+Supplies are at the top and ground is at the bottom, matched devices are mirrored around a common axis, cross-coupled pairs have crossed wires, and inputs are at the left. The kind of a device follows from its letter, its `.model`, or the name of the PDK cell (such as `sg13_lv_nmos` or `sky130_fd_pr__pfet_01v8`). Subcircuits are boxes, amplifiers with the pins `inp`, `inn` and `out` are triangles.
+
+| Option | |
+|---|---|
+| `--flatten <n>\|all` | replace this many levels of subcircuits by their devices |
+| `--no-values` | leave out the sizes and values |
+| `--no-merge` | draw identical devices in parallel one by one, not as one with `×n` |
+| `--no-dummies` | leave out transistors that never conduct, their names are printed |
+| `--effort <x>` | above 1 it looks longer for a good placement, below 1 it is faster |
+
+Notes:
+
+- The bulk is drawn only if it is not at the usual net: ground or source for NMOS, supply or source for PMOS.
+- A gate net with many devices is drawn as names, as well as nets with more than 12 pins and wires without a way.
+- `.include` files are not read. Devices with an unknown model are boxes.
+- It is made for circuits of up to about 50 devices. A larger one takes minutes, draw its subcircuits with `--top`.
+
+# Use as a library
+
+```js
+const { render, renderAnalog } = require('netlistsvg');
+const svg = renderAnalog(text, 'amplifier.sp', { top: 'ota' });
 ```
 
-You may want to download and host your own copy.
+`npm run build` also writes `built/netlistsvg.bundle.js` for web pages. It has ELK and the skins inside and defines the global `netlistsvg`:
 
-The web bundle includes both the analog and digital skin and an example netlist for each. Using a promise would look like this.
-```javascript
+```js
 await netlistsvg.render(netlistsvg.digitalSkin, netlistsvg.exampleDigital);
-```
-Or to log the result to console using the callback API:
-```javascript
-netlistsvg.render(netlistsvg.digitalSkin, netlistsvg.exampleDigital, (err, result) => console.log(result));
+netlistsvg.renderAnalog(spiceText, 'amplifier.sp');
 ```
 
-To turn Verilog into YosysJSON in the browser, you can use [YosysJS](https://yosyshq.net/yosys/yosysjs.html)
+# Development
 
-## Development
+The TypeScript sources are in `lib/`, the drawing of SPICE and Spectre netlists is in `lib/analog/`. `npm run build` writes `built/`. `npm test` checks the types and runs the tests. `test/checkAnalog.js` reads the connections back from the lines of a drawing and compares them with the netlist.
 
-The `lib/` folder contains the main source code for netlistsvg in Typescript. The `built/` folder contains said source code compiled to Javascript. When wanting to make changes to netlistsvg, one should modify the Typescript source, compile to Javascript, then test their modifications.
-
-To compile, lint, and do self-tests, run
-```sh
-npm test
-```
-
-To build the web bundle, run
-```sh
-npm run build-module
-```
-
-# Examples
-
-Here's an digital netlist produced by Yosys along with the diagram that netlistsvg created from it.
-<details>
-  <summary>JSON Source</summary>
-
-```json
-{
-  "modules": {
-    "up3down5": {
-      "ports": {
-        "clock": {
-          "direction": "input",
-          "bits": [ 2 ]
-        },
-        "data_in": {
-          "direction": "input",
-          "bits": [ 3, 4, 5, 6, 7, 8, 9, 10, 11 ]
-        },
-        "up": {
-          "direction": "input",
-          "bits": [ 12 ]
-        },
-        "down": {
-          "direction": "input",
-          "bits": [ 13 ]
-        },
-        "carry_out": {
-          "direction": "output",
-          "bits": [ 14 ]
-        },
-        "borrow_out": {
-          "direction": "output",
-          "bits": [ 15 ]
-        },
-        "count_out": {
-          "direction": "output",
-          "bits": [ 16, 17, 18, 19, 20, 21, 22, 23, 24 ]
-        },
-        "parity_out": {
-          "direction": "output",
-          "bits": [ 25 ]
-        }
-      },
-      "cells": {
-        "$add$input.v:17$3": {
-          "type": "$add",
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [ 16, 17, 18, 19, 20, 21, 22, 23, 24 ],
-            "B": [ "1", "1" ],
-            "Y": [ 26, 27, 28, 29, 30, 31, 32, 33, 34, 35 ]
-          }
-        },
-        "$and$input.v:28$5": {
-          "type": "$and",
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [ 12 ],
-            "B": [ 35 ],
-            "Y": [ 36 ]
-          }
-        },
-        "$and$input.v:29$6": {
-          "type": "$and",
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [ 13 ],
-            "B": [ 37 ],
-            "Y": [ 38 ]
-          }
-        },
-        "$procdff$40": {
-          "type": "$dff",
-          "port_directions": {
-            "CLK": "input",
-            "D": "input",
-            "Q": "output"
-          },
-          "connections": {
-            "CLK": [ 2 ],
-            "D": [ 39, 40, 41, 42, 43, 44, 45, 46, 47 ],
-            "Q": [ 16, 17, 18, 19, 20, 21, 22, 23, 24 ]
-          }
-        },
-        "$procdff$41": {
-          "type": "$dff",
-          "port_directions": {
-            "CLK": "input",
-            "D": "input",
-            "Q": "output"
-          },
-          "connections": {
-            "CLK": [ 2 ],
-            "D": [ 36 ],
-            "Q": [ 14 ]
-          }
-        },
-        "$procdff$42": {
-          "type": "$dff",
-          "port_directions": {
-            "CLK": "input",
-            "D": "input",
-            "Q": "output"
-          },
-          "connections": {
-            "CLK": [ 2 ],
-            "D": [ 38 ],
-            "Q": [ 15 ]
-          }
-        },
-        "$procdff$43": {
-          "type": "$dff",
-          "port_directions": {
-            "CLK": "input",
-            "D": "input",
-            "Q": "output"
-          },
-          "connections": {
-            "CLK": [ 2 ],
-            "D": [ 48 ],
-            "Q": [ 25 ]
-          }
-        },
-        "$procmux$36": {
-          "type": "$pmux",
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "S": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [ 16, 17, 18, 19, 20, 21, 22, 23, 24 ],
-            "B": [ 26, 27, 28, 29, 30, 31, 32, 33, 34, 49, 50, 51, 52, 53, 54, 55, 56, 57, 3, 4, 5, 6, 7, 8, 9, 10, 11 ],
-            "S": [ 58, 59, 60 ],
-            "Y": [ 39, 40, 41, 42, 43, 44, 45, 46, 47 ]
-          }
-        },
-        "$procmux$37_CMP0": {
-          "type": "$eq",
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [ 13, 12 ],
-            "B": [ "0", "1" ],
-            "Y": [ 58 ]
-          }
-        },
-        "$procmux$38_CMP0": {
-          "type": "$eq",
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [ 13, 12 ],
-            "B": [ "1", "0" ],
-            "Y": [ 59 ]
-          }
-        },
-        "$procmux$39_CMP0": {
-          "type": "$eq",
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [ 13, 12 ],
-            "B": [ "0", "0" ],
-            "Y": [ 60 ]
-          }
-        },
-        "$reduce_xor$input.v:27$4": {
-          "type": "$reduce_xor",
-          "port_directions": {
-            "A": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [ 39, 40, 41, 42, 43, 44, 45, 46, 47 ],
-            "Y": [ 48 ]
-          }
-        },
-        "$sub$input.v:16$2": {
-          "type": "$sub",
-          "port_directions": {
-            "A": "input",
-            "B": "input",
-            "Y": "output"
-          },
-          "connections": {
-            "A": [ 16, 17, 18, 19, 20, 21, 22, 23, 24 ],
-            "B": [ "1", "0", "1" ],
-            "Y": [ 49, 50, 51, 52, 53, 54, 55, 56, 57, 37 ]
-          }
-        }
-      }
-    }
-  }
-}
-```
-</details>
-
-![example](https://raw.githubusercontent.com/nturley/netlistsvg/master/doc/up3down5.svg?sanitize=true)
-
-You can also write out the JSON by hand, of course. We support [JSON5](https://json5.org) syntax.
-
-Here's an analog example.
-
-<details>
-  <summary>JSON Source</summary>
-
-```json
-{
-  "modules": {
-    "resistor_divider": {
-      "ports": {
-        "A": {
-          "direction": "input",
-          "bits": [2]
-        },
-        "B": {
-          "direction": "input",
-          "bits": [3]
-        },
-        "A AND B": {
-          "direction": "output",
-          "bits": [4]
-        }
-      },
-      "cells": {
-        "R1": {
-          "type": "r_v",
-          "connections": {
-            "A": [2],
-            "B": [5]
-          },
-          "attributes": {
-            "value":"10k"
-          }
-        },
-        "R2": {
-          "type": "r_v",
-          "connections": {
-            "A": [3],
-            "B": [5]
-          },
-          "attributes": {
-            "value":"10k"
-          }
-        },
-        "Q1": {
-          "type": "q_pnp",
-          "port_directions": {
-            "C": "input",
-            "B": "input",
-            "E": "output"
-          },
-          "connections": {
-            "C": [6],
-            "B": [5],
-            "E": [7]
-          }
-        },
-        "R3": {
-          "type": "r_v",
-          "connections": {
-            "A": [7],
-            "B": [8]
-          },
-          "attributes": {
-            "value":"10k"
-          }
-        },
-        "R4": {
-          "type": "r_v",
-          "connections": {
-            "A": [7],
-            "B": [9]
-          },
-          "attributes": {
-            "value":"10k"
-          }
-        },
-        "R5": {
-          "type": "r_v",
-          "connections": {
-            "A": [4],
-            "B": [12]
-          },
-          "attributes": {
-            "value":"10k"
-          }
-        },
-        "Q2": {
-          "type": "q_pnp",
-          "port_directions": {
-            "C": "input",
-            "B": "input",
-            "E": "output"
-          },
-          "connections": {
-            "C": [10],
-            "B": [9],
-            "E": [4]
-          }
-        },
-        "vcc": {
-          "type": "vcc",
-          "connections": {
-            "A": [6]
-          },
-          "attributes": {
-            "name":"VCC"
-          }
-        },
-        "vcc2": {
-          "type": "vcc",
-          "connections": {
-            "A": [10]
-          },
-          "attributes": {
-            "name":"VCC"
-          }
-        },
-        "gnd": {
-          "type": "gnd",
-          "port_directions": {
-            "A": "input"
-          },
-          "connections": {
-            "A": [8]
-          },
-          "attributes": {
-            "name":"DGND"
-          }
-        },
-        "gnd2": {
-          "type": "gnd",
-          "port_directions": {
-            "A": "input"
-          },
-          "connections": {
-            "A": [12]
-          },
-          "attributes": {
-            "name":"DGND"
-          }
-        }
-      }
-    }
-  }
-}
-```
-</details>
-
-![example](https://raw.githubusercontent.com/nturley/netlistsvg/master/doc/and.svg?sanitize=true)
+# Digital drawings in detail
 
 ## Skin File
 It pulls the node icons and configuration options from a SVG skin file. This our default digital skin file.
@@ -515,6 +153,8 @@ line.width_4 {
     stroke: red;
 }
 ```
+In this fork a pin of a symbol can have more names: `s:pid="A" s:aliases="IN,I"`.
+
 ## Input JSON
 Yosys JSON includes more information than we need. We only render one module (either the first or the module with an attribute "top"). If the cell name matches one of the aliases of a template from the skin, then it will use it as a template for the SVG file. Port directions are optional for cells that are defined in the skin (not generic cells).
 
@@ -556,9 +196,6 @@ If the cell has a WIDTH parameter greater than 1, `-bus` will be appended to the
 
 ## ElkJS
 ELK is using a layered approach (Sugiyama, Ganser), similar to dot in the Graphviz package. You can read about their algorithm here: https://rtsys.informatik.uni-kiel.de/%7Ebiblio/downloads/papers/jvlc13.pdf
-
-# Status
-We are getting close to the 1.0 release. At that point, the skin file format will be considered specified and breaking changes will only happen on major version bumps.
 
 ## Generating `input_json_file` with Yosys
 

@@ -4,11 +4,12 @@ namespace Yosys {
         Zero = '0',
         One = '1',
         X = 'x',
+        Z = 'z',
     }
 
     export type Signals = (number | ConstantVal)[];
 
-    interface ModuleMap {
+    export interface ModuleMap {
         [moduleName: string]: Module;
     }
 
@@ -33,6 +34,7 @@ namespace Yosys {
     export enum Direction {
         Input = 'input',
         Output = 'output',
+        Inout = 'inout',
     }
 
     export interface ExtPort {
@@ -59,21 +61,23 @@ namespace Yosys {
         attributes?: CellAttributes;
         hide_name?: HideName;
         parameters?: { [key: string]: any };
+        // text of an operator that includes its constant operand
+        fused?: string;
     }
 
     export function getInputPortPids(cell: Cell): string[] {
-        if (cell.port_directions) {
-            return Object.keys(cell.port_directions).filter((k) => {
-                return cell.port_directions[k] === Direction.Input;
-            });
-        }
-        return [];
+        // a pin without direction is an input, or its connection would be missing
+        const directions = cell.port_directions || {};
+        return Object.keys(cell.connections).filter((k) => {
+            return directions[k] === undefined || directions[k] === Direction.Input;
+        });
     }
 
     export function getOutputPortPids(cell: Cell): string[] {
         if (cell.port_directions) {
             return Object.keys(cell.port_directions).filter((k) => {
-                return cell.port_directions[k] === Direction.Output;
+                return cell.port_directions[k] === Direction.Output ||
+                    cell.port_directions[k] === Direction.Inout;
             });
         }
         return [];
@@ -101,7 +105,7 @@ namespace Yosys {
     export interface Module {
         ports: ExtPortMap;
         cells: CellMap;
-        netNames: NetNameMap;
+        netnames?: NetNameMap;
         attributes?: ModuleAttributes;
     }
 }

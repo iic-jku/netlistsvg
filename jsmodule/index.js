@@ -1,30 +1,23 @@
-const lib = require('../built');
-const fs = require('fs');
+const lib = require('../lib/index.ts');
+const { parseNetlist } = require('../lib/validate.ts');
 const json5 = require('json5');
-const Ajv = require('ajv');
-var ajv = new Ajv({allErrors: true});
-require('ajv-errors')(ajv);
 
-const digital = fs.readFileSync(__dirname + '/../lib/default.svg', 'utf8');
-const analog = fs.readFileSync(__dirname + '/../lib/analog.svg', 'utf8');
-const exampleDigital = fs.readFileSync(__dirname + '/../test/digital/up3down5.json');
-const exampleAnalog = fs.readFileSync(__dirname + '/../test/analog/and.json');
-const schema = fs.readFileSync(__dirname + '/../lib/yosys.schema.json5');
-const exampleDigitalJson = json5.parse(exampleDigital);
-const exampleAnalogJson = json5.parse(exampleAnalog);
+const digital = require('../lib/default.svg');
+const analog = require('../lib/analog.svg');
+const schema = require('../lib/yosys.schema.json5');
+const exampleDigital = require('../test/digital/up3down5.json');
+const exampleAnalog = require('../test/analog/and.json');
 
-function render(skinData, netlistData, cb) {
-    var valid = ajv.validate(json5.parse(schema), netlistData);
-    if (!valid) {
-        throw Error(JSON.stringify(ajv.errors, null, 2));
-    }
-    return lib.render(skinData, netlistData, cb);
+function render(skinData, netlistData, cb, elkData, options) {
+    const netlist = parseNetlist(json5.stringify(netlistData), schema, 'netlist');
+    return lib.render(skinData, netlist, cb, elkData, options);
 }
 
 module.exports = {
     render: render,
+    renderAnalog: lib.renderAnalog,
     digitalSkin: digital,
     analogSkin: analog,
-    exampleDigital: exampleDigitalJson,
-    exampleAnalog: exampleAnalogJson
+    exampleDigital: exampleDigital,
+    exampleAnalog: exampleAnalog
 };

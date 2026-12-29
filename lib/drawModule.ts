@@ -2,16 +2,22 @@ import { ElkModel } from './elkGraph';
 import { FlatModule, removeDups } from './FlatModule';
 import Cell from './Cell';
 import Skin from './Skin';
+import { getNetName } from './transform';
 
 import _ = require('lodash');
 import onml = require('onml');
-import assert = require('assert');
 
 enum WireDirection {
     Up, Down, Left, Right,
 }
 
-export default function drawModule(g: ElkModel.Graph, module: FlatModule) {
+export interface Drawing {
+    width: number;
+    height: number;
+    elements: any[];
+}
+
+export default function drawModule(g: ElkModel.Graph, module: FlatModule): Drawing {
     const nodes: onml.Element[] = module.nodes.map((n: Cell) => {
         const kchild: ElkModel.Cell = _.find(g.children, (c) => c.id === n.Key);
         return n.render(kchild);
@@ -22,6 +28,9 @@ export default function drawModule(g: ElkModel.Graph, module: FlatModule) {
         const numWires = netId.split(',').length - 2;
         const lineStyle = 'stroke-width: ' + (numWires > 1 ? 2 : 1);
         const netName = 'net_' + netId.slice(1, netId.length - 1) + ' width_' + numWires;
+        // the name in the netlist, for scripts that work with the drawing
+        const name = getNetName(module.netBits, netId.slice(1, -1).split(','));
+        const data = name ? { 'data-net': name } : {};
         return _.flatMap(e.sections, (s: ElkModel.Section) => {
             let startPoint = s.startPoint;
             s.bendPoints = s.bendPoints || [];
@@ -33,6 +42,7 @@ export default function drawModule(g: ElkModel.Graph, module: FlatModule) {
                     y2: b.y,
                     class: netName,
                     style: lineStyle,
+                    ...data,
                 }];
                 startPoint = b;
                 return l;
@@ -43,8 +53,7 @@ export default function drawModule(g: ElkModel.Graph, module: FlatModule) {
                         cx: j.x,
                         cy: j.y,
                         r: (numWires > 1 ? 3 : 2),
-                        style: 'fill:#000',
-                        class: netName,
+                        class: 'junction ' + netName,
                     }]);
                 bends = bends.concat(circles);
             }
@@ -55,67 +64,74 @@ export default function drawModule(g: ElkModel.Graph, module: FlatModule) {
                 y2: s.endPoint.y,
                 class: netName,
                 style: lineStyle,
+                ...data,
             }]];
             return bends.concat(line);
         });
     });
-    let labels: any[];
-    for (const index in g.edges) {
-        if (g.edges.hasOwnProperty(index)) {
-            const e = g.edges[index];
-            const netId = ElkModel.wireNameLookup[e.id];
-            const numWires = netId.split(',').length - 2;
-            const netName = 'net_' + netId.slice(1, netId.length - 1) +
-                ' width_' + numWires +
-                ' busLabel_' + numWires;
-            if ((e as ElkModel.ExtendedEdge).labels !== undefined &&
-                (e as ElkModel.ExtendedEdge).labels[0] !== undefined &&
-                (e as ElkModel.ExtendedEdge).labels[0].text !== undefined) {
-                const label = [
-                        ['rect',
-                            {
-                                x: e.labels[0].x + 1,
-                                y: e.labels[0].y - 1,
-                                width: (e.labels[0].text.length + 2) * 6 - 2,
-                                height: 9,
-                                class: netName,
-                                style: 'fill: white; stroke: none',
-                            },
-                        ], ['text',
-                            {
-                                x: e.labels[0].x,
-                                y: e.labels[0].y + 7,
-                                class: netName,
-                            },
-                            '/' + e.labels[0].text + '/',
-                        ],
-                    ];
-                if (labels !== undefined) {
-                    labels = labels.concat(label);
-                } else {
-                    labels = label;
-                }
+    const labels: any[] = _.flatMap(g.edges, (e: ElkModel.Edge) => {
+        const netId = ElkModel.wireNameLookup[e.id];
+        const numWires = netId.split(',').length - 2;
+        const netName = 'net_' + netId.slice(1, netId.length - 1) + ' width_' + numWires;
+        return _.flatMap(e.labels || [], (label): any[] => {
+            if (label.id === 'netName') {
+                return [['text', { x: label.x + 2, y: label.y + 8, class: 'netName ' + netName }, label.text]];
             }
-        }
-    }
-    if (labels !== undefined && labels.length > 0) {
-        lines = lines.concat(labels);
-    }
-    const svgAttrs: onml.Attributes = Skin.skin[1];
-    svgAttrs.width = g.width.toString();
-    svgAttrs.height = g.height.toString();
+            return [
+                ['rect', {
+                    x: label.x, y: label.y - 1, width: (label.text.length + 2) * 6, height: 9,
+                    class: 'labelBackground ' + netName + ' busLabel_' + numWires,
+                }],
+                ['text', {
+                    x: label.x + (label.text.length + 2) * 3, y: label.y + 7,
+                    class: netName + ' busLabel_' + numWires, style: 'text-anchor: middle',
+                }, '/' + label.text + '/'],
+            ];
+        });
+    });
+    lines = lines.concat(labels);
+    return { width: g.width, height: g.height, elements: [...nodes, ...lines] };
+}
 
-    const styles: onml.Element = ['style', {}, ''];
+// A skin can override these styles
+const baseStyle = `
+.junction { fill: #000; }
+.labelBackground { fill: #fff; stroke: none; }
+.boxText { text-anchor: middle; }
+.boxLine { text-anchor: middle; font-size: 9px; }
+.netLabel { font-style: italic; }
+.netName { font-size: 9px; }
+`;
+
+const darkStyle = `
+svg { background: #1b1d21; stroke: #d8dade; }
+text { fill: #d8dade; }
+.splitjoinBody, .junction { fill: #d8dade; }
+.labelBackground { fill: #1b1d21; }
+.box { fill: #262a31; }
+.boxName { fill: #a7abb3; }
+.constant { fill: #85b7f5; }
+`;
+
+/** the drawing as an SVG file */
+export function toSvg(drawing: Drawing, theme: string = 'light'): string {
+    const svgAttrs: onml.Attributes = { ...(Skin.skin[1] as any) };
+    svgAttrs.width = drawing.width.toString();
+    svgAttrs.height = drawing.height.toString();
+    let style = baseStyle;
     onml.t(Skin.skin, {
         enter: (node) => {
             if (node.name === 'style') {
-                styles[2] += node.full[2];
+                style += node.full[2];
             }
         },
     });
-    const elements: onml.Element[] = [styles, ...nodes, ...lines];
-    const ret: onml.Element = ['svg', svgAttrs, ...elements];
-    return onml.s(ret);
+    if (theme === 'dark') {
+        style += darkStyle;
+    } else if (theme === 'auto') {
+        style += `@media (prefers-color-scheme: dark) {${darkStyle}}\n`;
+    }
+    return onml.s(['svg', svgAttrs, ['style', {}, style], ...drawing.elements] as any);
 }
 
 function which_dir(start: ElkModel.WirePoint, end: ElkModel.WirePoint): WireDirection {
@@ -140,21 +156,25 @@ function which_dir(start: ElkModel.WirePoint, end: ElkModel.WirePoint): WireDire
     throw new Error('unexpected direction');
 }
 
-function findBendNearDummy(
-        net: ElkModel.Edge[],
-        dummyIsSource: boolean,
-        dummyLoc: ElkModel.WirePoint): ElkModel.WirePoint {
-    const candidates = net.map( (edge) => {
-        const bends = edge.sections[0].bendPoints || [null];
-        if (dummyIsSource) {
-            return _.first(bends);
-        } else {
-            return _.last(bends);
+// All paths start at the dummy. Their common part leads only to the dummy, so it is
+// removed: afterwards they start where they separate.
+function removeCommonStart(paths: ElkModel.WirePoint[][]): void {
+    while (paths.every((path) => path.length > 1)) {
+        const direction = which_dir(paths[0][0], paths[0][1]);
+        if (!paths.every((path) => which_dir(path[0], path[1]) === direction)) {
+            return;
         }
-    }).filter((p) => p !== null);
-    return _.minBy(candidates, (pt: ElkModel.WirePoint) => {
-        return Math.abs(dummyLoc.x - pt.x) + Math.abs(dummyLoc.y - pt.y);
-    });
+        const nearest = _.minBy(paths, (path) => {
+            return Math.abs(path[1].x - path[0].x) + Math.abs(path[1].y - path[0].y);
+        })[1];
+        paths.forEach((path) => {
+            if (_.isEqual(path[1], nearest)) {
+                path.shift();
+            } else {
+                path[0] = nearest;
+            }
+        });
+    }
 }
 
 export function removeDummyEdges(g: ElkModel.Graph) {
@@ -170,32 +190,23 @@ export function removeDummyEdges(g: ElkModel.Graph) {
         if (edgeGroup.length === 0) {
             break;
         }
-        let dummyIsSource: boolean;
-        let dummyLoc: ElkModel.WirePoint;
-        const firstEdge: ElkModel.Edge = edgeGroup[0] as ElkModel.Edge;
-        if (firstEdge.source === dummyId) {
-            dummyIsSource = true;
-            dummyLoc = firstEdge.sections[0].startPoint;
-        } else {
-            dummyIsSource = false;
-            dummyLoc = firstEdge.sections[0].endPoint;
-        }
-        const newEnd: ElkModel.WirePoint = findBendNearDummy(edgeGroup as ElkModel.Edge[], dummyIsSource, dummyLoc);
-        for (const edge of edgeGroup) {
-            const e: ElkModel.Edge = edge as ElkModel.Edge;
-            const section = e.sections[0];
-            if (dummyIsSource) {
-                section.startPoint = newEnd;
-                if (section.bendPoints) {
-                    section.bendPoints.shift();
-                }
-            } else {
-                section.endPoint = newEnd;
-                if (section.bendPoints) {
-                    section.bendPoints.pop();
-                }
-            }
-        }
+        const dummyIsSource: boolean = (edgeGroup[0] as ElkModel.Edge).source === dummyId;
+        const paths = edgeGroup.map((edge) => {
+            const section = (edge as ElkModel.Edge).sections[0];
+            const path = [section.startPoint, ...(section.bendPoints || []), section.endPoint]
+                .map((p) => ({ x: p.x, y: p.y }))
+                .filter((p, i, all) => i === 0 || !_.isEqual(p, all[i - 1]));
+            return dummyIsSource ? path : path.reverse();
+        });
+        removeCommonStart(paths);
+        const newEnd: ElkModel.WirePoint = paths[0][0];
+        edgeGroup.forEach((edge, i) => {
+            const section = (edge as ElkModel.Edge).sections[0];
+            const path = dummyIsSource ? paths[i] : paths[i].slice().reverse();
+            section.startPoint = path[0];
+            section.endPoint = _.last(path);
+            section.bendPoints = path.slice(1, -1);
+        });
         // delete junction point if necessary
         const directions = new Set(_.flatMap(edgeGroup, (edge: ElkModel.Edge) => {
             const section = edge.sections[0];

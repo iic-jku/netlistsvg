@@ -1,4 +1,4 @@
-import { SigsByConstName, NameToPorts, addToDefaultDict } from './FlatModule';
+import { NameToPorts, addToDefaultDict } from './FlatModule';
 import Yosys from './YosysModel';
 import Skin from './Skin';
 import {Port} from './Port';
@@ -6,6 +6,115 @@ import _ = require('lodash');
 import { ElkModel } from './elkGraph';
 import clone = require('clone');
 import onml = require('onml');
+
+interface BoxInfo {
+    title: string;
+    name: string;
+    clocks: { [pin: string]: boolean };
+    inverted: { [pin: string]: boolean };
+    /** more texts below the name, such as parameters */
+    lines: string[];
+}
+
+/** the drawing of a submodule inside of the box of its instance */
+export interface Inner {
+    width: number;
+    height: number;
+    content: onml.Element[];
+    /** height of the pins, which are at the ports of the submodule */
+    pins: { [pin: string]: number };
+}
+
+// height of the text above and below a box, and distance of its pins
+const boxTop = 14;
+const pinPitch = 16;
+const lineHeight = 11;
+
+// The letters in the names of the Yosys gates, such as $_DFFE_PN0P_, are the
+// polarities of these pins. Digits are reset values.
+const gatePins = {
+    ALDFF: 'CL', ALDFFE: 'CLE', DFF: 'CR', DFFE: 'CRE', DFFSR: 'CSR', DFFSRE: 'CSRE',
+    DLATCH: 'ER', DLATCHSR: 'ESR', SDFF: 'CR', SDFFCE: 'CRE', SDFFE: 'CRE', SR: 'SR',
+};
+
+function getBoxInfo(yCell: Yosys.Cell, type: string, name: string, withParameters: boolean): BoxInfo {
+    const parameters = yCell.parameters || {};
+    // $paramod\\name\\WIDTH=8 and $paramod$hash\\name are the module "name"
+    const paramod = /^\$paramod[^\\]*\\([^\\]+)/.exec(type);
+    const gate = /^\$_([A-Z]+)_([NP01]+)_$/.exec(type);
+    const box: BoxInfo = { title: type.replace(/^\$/, ''), name: '', clocks: {}, inverted: {}, lines: [] };
+    const isFlipFlop = /^\$_?(s|a|al)?dff/i.test(type);
+    if (paramod) {
+        box.title = paramod[1];
+    } else if (isFlipFlop) {
+        box.title = 'DFF';
+    } else if (/^\$_?(ad|d)latch/i.test(type)) {
+        box.title = 'LATCH';
+    } else if (/^\$mem(_v2)?$/.test(type)) {
+        box.title = 'MEM';
+    }
+    if (!yCell.hide_name && name[0] !== '$') {
+        box.name = name;
+    }
+    // symbols of analog netlists have a value
+    if (yCell.attributes && yCell.attributes.value) {
+        box.lines.push(String(yCell.attributes.value));
+    }
+    if (withParameters) {
+        _.forEach(yCell.parameters, (value, key) => box.lines.push(`${key} = ${formatParameter(value)}`));
+    }
+    // only the cells of Yosys have known pins
+    if (type[0] !== '$' || paramod) {
+        return box;
+    }
+    _.keys(yCell.connections).forEach((pin) => {
+        const isUsed = !isZero(parameters[pin + '_ENABLE']);
+        box.clocks[pin] = isUsed && (/CLK$/.test(pin) || (isFlipFlop && pin === 'C'));
+        box.inverted[pin] = isUsed && isZero(parameters[pin + '_POLARITY']);
+    });
+    if (gate && gatePins[gate[1]]) {
+        const levels = gate[2].replace(/[01]/g, '');
+        let pins: string = gatePins[gate[1]];
+        if (gate[1] === 'DFFE' && levels.length === 2) {
+            pins = 'CE';
+        }
+        levels.split('').forEach((level, i) => {
+            box.inverted[pins[i]] = level === 'N';
+        });
+    }
+    return box;
+}
+
+// Yosys writes parameters as a string of bits, old versions as a number
+function isZero(value: any): boolean {
+    return value !== undefined && /^0+$/.test(String(value));
+}
+
+function formatParameter(value: any): string {
+    let text = String(value).trim();
+    if (/^[01]{8,}$/.test(text)) {
+        text = BigInt('0b' + text).toString();
+    }
+    return text.length > 24 ? text.slice(0, 21) + '...' : text;
+}
+
+// bits, the most significant one first, as Verilog constant
+function formatConstant(bits: string): string {
+    if (bits.length === 1) {
+        return bits;
+    }
+    if (/^x+$/.test(bits) || /^z+$/.test(bits)) {
+        return bits.length + '\'h' + bits[0];
+    }
+    if (/[xz]/.test(bits)) {
+        return bits.length + '\'b' + bits;
+    }
+    let hex = '';
+    for (let end = bits.length; end > 0; end -= 4) {
+        hex = parseInt(bits.slice(Math.max(0, end - 4), end), 2).toString(16) + hex;
+    }
+    return bits.length + '\'h' + (hex.replace(/^0+/, '') || '0');
+}
 
 export default class Cell {
     /**
@@ -21,9 +130,15 @@ export default class Cell {
         return new Cell(name, '$_outputExt_', [new Port('A', yPort.bits)], [], {});
     }
 
-    public static fromYosysCell(yCell: Yosys.Cell, name: string) {
+    public static fromYosysCell(yCell: Yosys.Cell, name: string, withParameters: boolean = false) {
+        const originalType = yCell.type;
         this.setAlternateCellType(yCell);
         const template = Skin.findSkinType(yCell.type);
+        const aliases = Skin.getPinAliases(template);
+        if (_.some(yCell.connections, (c, pin) => pin in aliases)) {
+            yCell.connections = _.mapKeys(yCell.connections, (c, pin) => aliases[pin] || pin);
+            yCell.port_directions = _.mapKeys(yCell.port_directions, (c, pin) => aliases[pin] || pin);
+        }
         const templateInputPids = Skin.getInputPids(template);
         const templateOutputPids = Skin.getOutputPids(template);
         const ports: Port[] = _.map(yCell.connections, (conn, portName) => {
@@ -37,11 +152,27 @@ export default class Cell {
             inputPorts = ports.filter((port) => port.keyIn(inputPids));
             outputPorts = ports.filter((port) => port.keyIn(outputPids));
         }
-        return new Cell(name, yCell.type, inputPorts, outputPorts, yCell.attributes);
+        const cell = new Cell(name, yCell.type, inputPorts, outputPorts, yCell.attributes);
+        cell.fused = yCell.fused;
+        cell.box = getBoxInfo(yCell, originalType, name, withParameters);
+        return cell;
     }
 
     public static fromConstantInfo(name: string, constants: number[]): Cell {
-        return new Cell(name, '$_constant_', [], [new Port('Y', constants)], {});
+        // the signal numbers are unique, the value is not
+        const cell = new Cell('$const$' + constants[0], '$_constant_', [], [new Port('Y', constants)], {});
+        cell.constant = formatConstant(name);
+        return cell;
+    }
+
+    /** the name of a net in place of a wire to its other pins */
+    public static fromNetLabel(text: string, signals: number[], isDriver: boolean): Cell {
+        const port = new Port(isDriver ? 'A' : 'Y', signals);
+        const cell = new Cell('$label$' + signals[0], isDriver ? '$_netLabel_' : '$_constant_',
+            isDriver ? [port] : [], isDriver ? [] : [port], {});
+        cell.constant = text;
+        cell.isLabel = true;
+        return cell;
     }
 
     /**
@@ -92,6 +223,13 @@ export default class Cell {
         }
     }
 
+    public inner: Inner;
+    /** pins that have to be at the border of the drawing, for an inner drawing */
+    public layerConstraint: string;
+    protected fused: string;
+    protected isLabel: boolean = false;
+    protected box: BoxInfo;
+    protected constant: string;
     protected key: string;
     protected type: string;
     protected inputPorts: Port[];
@@ -132,16 +270,16 @@ export default class Cell {
         return this.outputPorts;
     }
 
-    public maxOutVal(atLeast: number): number {
-        const maxVal: number = _.max(this.outputPorts.map((op) => op.maxVal()));
+    public maxPortVal(atLeast: number): number {
+        // nets without a driver appear only at the inputs
+        const maxVal: number = _.max(this.inputPorts.concat(this.outputPorts).map((p) => p.maxVal()));
         return _.max([maxVal, atLeast]);
     }
 
-    public findConstants(sigsByConstantName: SigsByConstName,
-                         maxNum: number,
+    public findConstants(maxNum: number,
                          constantCollector: Cell[]): number {
         this.inputPorts.forEach((ip) => {
-            maxNum = ip.findConstants(sigsByConstantName, maxNum, constantCollector);
+            maxNum = ip.findConstants(maxNum, constantCollector);
         });
         return maxNum;
     }
@@ -194,6 +332,9 @@ export default class Cell {
         const template = this.getTemplate();
         const type: string = template[1]['s:type'];
         const layoutAttrs = { 'org.eclipse.elk.portConstraints': 'FIXED_POS' };
+        if (this.layerConstraint) {
+            layoutAttrs['org.eclipse.elk.layered.layering.layerConstraint'] = this.layerConstraint;
+        }
         let fixedPosX = null;
         let fixedPosY = null;
         for (const attr in this.attributes) {
@@ -208,6 +349,12 @@ export default class Cell {
                 }
                 layoutAttrs[attr] = this.attributes[attr];
             }
+        }
+        if (this.fused || this.type === '$_netLabel_') {
+            return this.buildFused(layoutAttrs);
+        }
+        if (type === 'generic' && template[1]['s:autosize']) {
+            return this.buildBox(layoutAttrs, fixedPosX, fixedPosY);
         }
         if (type === 'join' ||
             type === 'split' ||
@@ -244,7 +391,11 @@ export default class Cell {
                 y: Number(tp[1]['s:y']),
             };
         });
-        const nodeWidth: number = Number(template[1]['s:width']);
+        let nodeWidth: number = Number(template[1]['s:width']);
+        if (this.type === '$_constant_' && template[1]['s:autosize']) {
+            nodeWidth = 6 * this.constant.length + 4;
+            ports[0].x = nodeWidth;
+        }
         const ret: ElkModel.Cell = {
             id: this.key,
             width: nodeWidth,
@@ -265,6 +416,12 @@ export default class Cell {
 
     public render(cell: ElkModel.Cell): onml.Element {
         const template = this.getTemplate();
+        if (this.fused || this.type === '$_netLabel_') {
+            return this.renderFused(cell);
+        }
+        if (template[1]['s:type'] === 'generic' && template[1]['s:autosize']) {
+            return this.renderBox(cell);
+        }
         const tempclone = clone(template);
         for (const label of cell.labels) {
             const labelIDSplit = label.id.split('.');
@@ -281,7 +438,12 @@ export default class Cell {
             }
         }
         tempclone[1].id = 'cell_' + this.key;
-        tempclone[1].transform = 'translate(' + cell.x + ',' + cell.y + ')';
+        let originX = cell.x;
+        if (this.type === '$_constant_' && template[1]['s:autosize']) {
+            // the template ends at the wire, a long value grows to the left
+            originX += cell.width - Number(template[1]['s:width']);
+        }
+        tempclone[1].transform = 'translate(' + originX + ',' + cell.y + ')';
         if (this.type === '$_split_') {
             setGenericSize(tempclone, Number(this.getGenericHeight()));
             const outPorts = Skin.getPortsWithPrefix(template, 'out');
@@ -341,8 +503,141 @@ export default class Cell {
             // first child of generic must be a text node.
             tempclone[2][2] = this.type;
         }
-        setClass(tempclone, '$cell_id', 'cell_' + this.key);
+        setClass(tempclone, '$cell_id', 'cell_' + this.key + (this.isLabel ? ' netLabel' : ''));
         return tempclone;
+    }
+
+    // A generic cell that is as wide as its texts: the type above the box, the
+    // instance name below, the pin names inside. The texts above and below belong
+    // to the node, so that no wire runs through them.
+    private buildBox(layoutOptions, x: number, y: number): ElkModel.Cell {
+        const pinWidth = (ports: Port[]) => _.max(ports.map((p) => 6 * p.Key.length).concat(0));
+        const inner = this.inner;
+        const lines = this.box.lines;
+        const width = Math.max(
+            inner ? inner.width : 0,
+            ...lines.map((line) => 5.5 * line.length),
+            pinWidth(this.inputPorts) + pinWidth(this.outputPorts) + 28,
+            7 * Math.max(this.box.title.length, this.box.name.length));
+        const toElk = (ports: Port[], side: number) => ports.map((p, i) => ({
+            id: this.key + '.' + p.Key,
+            width: 0,
+            height: 0,
+            // an inversion bubble is outside of the box
+            x: side + (this.box.inverted[p.Key] ? (side === 0 ? -5 : 5) : 0),
+            y: boxTop + (inner && p.Key in inner.pins ? inner.pins[p.Key] : pinPitch * (i + 0.75)),
+        }));
+        const cell: ElkModel.Cell = {
+            id: this.key,
+            width,
+            height: boxTop + this.getBoxHeight(),
+            ports: toElk(this.inputPorts, 0).concat(toElk(this.outputPorts, width)),
+            layoutOptions,
+            labels: [],
+        };
+        if (x) {
+            cell.x = x;
+        }
+        if (y) {
+            cell.y = y;
+        }
+        return cell;
+    }
+
+    private renderBox(cell: ElkModel.Cell): onml.Element {
+        const cls = ' cell_' + this.key;
+        const below = (this.box.name ? boxTop : 0) + lineHeight * this.box.lines.length;
+        const height = cell.height - boxTop - below;
+        const svg: any[] = ['g', {
+            'id': 'cell_' + this.key,
+            's:type': 'generic',
+            'transform': 'translate(' + cell.x + ',' + cell.y + ')',
+        },
+            ['text', { x: cell.width / 2, y: boxTop - 4, class: 'boxTitle' + cls }, this.box.title],
+            ['rect', { y: boxTop, width: cell.width, height, class: 'box' + cls }],
+        ];
+        if (this.box.name) {
+            svg.push(['text', { x: cell.width / 2, y: boxTop + height + 11, class: 'boxName' + cls }, this.box.name]);
+        }
+        this.box.lines.forEach((line, i) => {
+            const y = cell.height - 3 - lineHeight * (this.box.lines.length - 1 - i);
+            svg.push(['text', { x: cell.width / 2, y, class: 'boxLine' + cls }, line]);
+        });
+        if (this.inner) {
+            const x = (cell.width - this.inner.width) / 2;
+            svg.push(['g', { transform: `translate(${x},${boxTop})` }, ...this.inner.content]);
+        }
+        this.inputPorts.concat(this.outputPorts).forEach((port, i) => {
+            const isInput = i < this.inputPorts.length;
+            const elkPort = _.find(cell.ports, (p) => p.id === this.key + '.' + port.Key);
+            const pin: any[] = ['g', {
+                'id': 'port_' + this.key + '~' + port.Key,
+                's:pid': port.Key,
+                's:x': elkPort.x,
+                's:y': elkPort.y,
+                'transform': 'translate(' + (isInput ? 0 : cell.width) + ',' + elkPort.y + ')',
+            }];
+            if (this.box.inverted[port.Key]) {
+                pin.push(['circle', { cx: isInput ? -2.5 : 2.5, cy: 0, r: 2.5, class: cls.trim() }]);
+            }
+            const isClock = isInput && this.box.clocks[port.Key];
+            if (isClock) {
+                pin.push(['path', { d: 'M0,-4 L7,0 L0,4', class: cls.trim() }]);
+            }
+            if (this.inner && port.Key in this.inner.pins) {
+                // the port inside of the box has the name
+                const gap = (cell.width - this.inner.width) / 2;
+                if (gap > 0) {
+                    pin.push(['line', { x1: 0, y1: 0, x2: isInput ? gap : -gap, y2: 0, class: cls.trim() }]);
+                }
+                svg.push(pin);
+                return;
+            }
+            pin.push(['text', {
+                x: isInput ? (isClock ? 10 : 4) : -4,
+                y: 3,
+                class: (isInput ? 'pinIn' : 'pinOut') + cls,
+            }, port.Key]);
+            svg.push(pin);
+        });
+        return svg as onml.Element;
+    }
+
+    private getBoxHeight(): number {
+        const pins = Math.max(this.inputPorts.length, this.outputPorts.length, 1);
+        const body = this.inner ? Math.max(this.inner.height, pinPitch * (pins + 0.5)) : pinPitch * (pins + 0.5);
+        return body + (this.box.name ? boxTop : 0) + lineHeight * this.box.lines.length;
+    }
+
+    // An operator with its constant, or the name of a net at its driver
+    private buildFused(layoutOptions): ElkModel.Cell {
+        const isLabel = this.type === '$_netLabel_';
+        const text = isLabel ? this.constant : this.fused;
+        const width = isLabel ? 6 * text.length + 4 : Math.max(25, 6 * text.length + 14);
+        const height = isLabel ? 12 : 25;
+        const toElk = (port: Port, x: number) =>
+            ({ id: this.key + '.' + port.Key, width: 0, height: 0, x, y: height / 2 });
+        return {
+            id: this.key, width, height, layoutOptions, labels: [],
+            ports: this.inputPorts.map((p) => toElk(p, 0)).concat(this.outputPorts.map((p) => toElk(p, width))),
+        };
+    }
+
+    private renderFused(cell: ElkModel.Cell): onml.Element {
+        const cls = 'cell_' + this.key;
+        const isLabel = this.type === '$_netLabel_';
+        const attributes = {
+            'id': cls, 's:type': isLabel ? 'netLabel' : 'fused', 'transform': `translate(${cell.x},${cell.y})`,
+        };
+        const pins: any[] = cell.ports.map((port) =>
+            ['g', { 's:pid': port.id.slice(this.key.length + 1), 's:x': port.x, 's:y': port.y }]);
+        if (isLabel) {
+            return ['g', attributes as any,
+                ['text', { x: 3, y: 9, class: 'netLabel ' + cls }, this.constant], ...pins] as any;
+        }
+        return ['g', attributes as any,
+            ['rect', { width: cell.width, height: cell.height, rx: 12.5, class: cls }],
+            ['text', { x: cell.width / 2, y: 16, class: 'boxText ' + cls }, this.fused], ...pins] as any;
     }
 
     private addLabels(template, cell: ElkModel.Cell) {
@@ -352,25 +647,33 @@ export default class Cell {
                     const attrName = node.attr['s:attribute'];
                     let newString;
                     if (attrName === 'ref' || attrName === 'id') {
-                        if (this.type === '$_constant_' && this.key.length > 3) {
-                            const num: number = parseInt(this.key, 2);
-                            newString = '0x' + num.toString(16);
+                        if (this.type === '$_constant_') {
+                            newString = this.constant;
                         } else {
                             newString = this.key;
                         }
-                        this.attributes[attrName] = this.key;
+                        this.attributes[attrName] = newString;
                     } else if (attrName in this.attributes) {
                         newString = this.attributes[attrName];
                     } else {
                         return;
                     }
+                    newString = String(newString);
+                    const labelWidth = 6 * newString.length;
+                    let labelX = Number(node.attr.x);
+                    if (/\bnodelabel\b/.test(node.attr.class)) {
+                        // centered, ELK needs the left end or the text is cut off at the border
+                        labelX -= labelWidth / 2;
+                    } else if (this.type === '$_constant_' && template[1]['s:autosize']) {
+                        labelX = 2;
+                    }
                     cell.labels.push({
                         id: this.key + '.label.' + attrName,
                         text: newString,
-                        x: node.attr.x,
+                        x: labelX,
                         y: node.attr.y - 6,
                         height: 11,
-                        width: (6 * newString.length),
+                        width: labelWidth,
                     });
                 }
             },

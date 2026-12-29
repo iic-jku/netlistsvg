@@ -86,6 +86,17 @@ export namespace Skin {
         return ret.full;
     }
 
+    /** a pin of a symbol can have more names: s:pid="A" s:aliases="IN,I" */
+    export function getPinAliases(template: any[]): { [alias: string]: string } {
+        const aliases = {};
+        getPortsWithPrefix(template, '').forEach((pin) => {
+            String(pin[1]['s:aliases'] || '').split(',').filter(Boolean).forEach((alias) => {
+                aliases[alias.trim()] = pin[1]['s:pid'];
+            });
+        });
+        return aliases;
+    }
+
     export function getLowPriorityAliases(): string[] {
         const ret = [];
         onml.t(skin, {

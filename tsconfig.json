@@ -1,12 +1,12 @@
 {
     "compilerOptions": {
-        "outDir": "./built",
-        "allowJs": true,
-        "lib": [ "es6", "dom" ],
-        "target": "es5"
+        "target": "es2020",
+        "module": "commonjs",
+        "lib": ["es2021", "dom"],
+        "types": ["node", "jest"],
+        "esModuleInterop": false,
+        "skipLibCheck": true,
+        "noEmit": true
     },
-    "include": [
-        "./lib/*",
-        "./lib/@types"
-    ]
+    "include": ["lib/**/*.ts", "test/**/*.ts"]
 }

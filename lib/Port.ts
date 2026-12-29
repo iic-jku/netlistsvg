@@ -1,5 +1,4 @@
 import Cell from './Cell';
-import {SigsByConstName} from './FlatModule';
 import Yosys from './YosysModel';
 import _ = require('lodash');
 import { ElkModel } from './elkGraph';
@@ -26,19 +25,22 @@ export class Port {
         return _.max(_.map(this.value, (v) => Number(v)));
     }
 
+    public signals(): number[] | Yosys.Signals {
+        return this.value;
+    }
+
     public valString() {
         return ',' + this.value.join() + ',';
     }
 
-    public findConstants(sigsByConstantName: SigsByConstName,
-                         maxNum: number,
+    public findConstants(maxNum: number,
                          constantCollector: Cell[]): number {
         let constNameCollector = '';
         let constNumCollector: number[] = [];
         const portSigs: Yosys.Signals = this.value;
         portSigs.forEach((portSig, portSigIndex) => {
             // is constant?
-            if (portSig === '0' || portSig === '1') {
+            if (portSig === '0' || portSig === '1' || portSig === 'x' || portSig === 'z') {
             maxNum += 1;
             constNameCollector += portSig;
             // replace the constant with new signal num
@@ -49,8 +51,6 @@ export class Port {
                 this.assignConstant(
                     constNameCollector,
                     constNumCollector,
-                    portSigIndex,
-                    sigsByConstantName,
                     constantCollector);
                 // reset name and num collectors
                 constNameCollector = '';
@@ -61,11 +61,32 @@ export class Port {
             this.assignConstant(
                 constNameCollector,
                 constNumCollector,
-                portSigs.length,
-                sigsByConstantName,
                 constantCollector);
         }
         return maxNum;
+    }
+
+    // Replaces the bits in this set by new signals and returns the runs of them, each
+    // as the old and the new signals
+    public cutSignals(cut: Set<number>, maxNum: number): { from: number[], to: number[] }[] {
+        const runs: { from: number[], to: number[] }[] = [];
+        let isRun = false;
+        const signals = this.value as any[];
+        signals.forEach((signal, i) => {
+            if (!cut.has(signal)) {
+                isRun = false;
+                return;
+            }
+            if (!isRun) {
+                runs.push({ from: [], to: [] });
+                isRun = true;
+            }
+            maxNum += 1;
+            _.last(runs).from.push(signal);
+            _.last(runs).to.push(maxNum);
+            signals[i] = maxNum;
+        });
+        return runs;
     }
 
     public getGenericElkPort(
@@ -75,11 +96,17 @@ export class Port {
     ): ElkModel.Port {
         const nkey = this.parentNode.Key;
         const type = this.parentNode.getTemplate()[1]['s:type'];
+        // ELK derives the side of a pin from its position, and takes the lower pins
+        // of a narrow bar for pins at the bottom
+        const size = type === 'generic' ? 1 : 0;
+        const layoutOptions: ElkModel.LayoutOptions = type === 'generic' ? {} :
+            { 'org.eclipse.elk.port.side': dir === 'in' ? 'WEST' : 'EAST' };
         if (index === 0) {
             const ret: ElkModel.Port = {
                 id: nkey + '.' + this.key,
-                width: 1,
-                height: 1,
+                width: size,
+                height: size,
+                layoutOptions,
                 x: Number(templatePorts[0][1]['s:x']),
                 y: Number(templatePorts[0][1]['s:y']),
             };
@@ -110,8 +137,9 @@ export class Port {
             const gap: number = Number(templatePorts[1][1]['s:y']) - Number(templatePorts[0][1]['s:y']);
             const ret: ElkModel.Port = {
                 id: nkey + '.' + this.key,
-                width: 1,
-                height: 1,
+                width: size,
+                height: size,
+                layoutOptions,
                 x: Number(templatePorts[0][1]['s:x']),
                 y: (index) * gap + Number(templatePorts[0][1]['s:y']),
             };
@@ -131,24 +159,10 @@ export class Port {
 
     private assignConstant(nameCollector: string,
                            constants: number[],
-                           currIndex: number,
-                           signalsByConstantName: SigsByConstName,
                            constantCollector: Cell[]) {
         // we've been appending to nameCollector, so reverse to get const name
         const constName = nameCollector.split('').reverse().join('');
-        // if the constant has already been used
-        if (signalsByConstantName.hasOwnProperty(constName)) {
-            const constSigs: number[] = signalsByConstantName[constName];
-            // go back and fix signal values
-            const constLength = constSigs.length;
-            constSigs.forEach((constSig, constIndex) => {
-                // i is where in port_signals we need to update
-                const i: number = currIndex - constLength + constIndex;
-                this.value[i] = constSig;
-            });
-        } else {
-            constantCollector.push(Cell.fromConstantInfo(constName, constants));
-            signalsByConstantName[constName] = constants;
-        }
+        // every use gets its own constant, one shared by all needs long wires
+        constantCollector.push(Cell.fromConstantInfo(constName, constants));
     }
 }

@@ -1,4 +1,5 @@
 import { FlatModule } from './FlatModule';
+import { getNetName } from './transform';
 import _ = require('lodash');
 
 export namespace ElkModel {
@@ -40,6 +41,7 @@ export namespace ElkModel {
         x?: number;
         y?: number;
         labels?: Label[];
+        layoutOptions?: LayoutOptions;
     }
 
     export interface Section {
@@ -84,7 +86,7 @@ export namespace ElkModel {
         layoutOptions?: LayoutOptions;
     }
 }
-export function buildElkGraph(module: FlatModule): ElkModel.Graph {
+export function buildElkGraph(module: FlatModule, netNames: boolean = false): ElkModel.Graph {
     const children: ElkModel.Cell[] = module.nodes.map((n) => {
         return n.buildElkChild();
     });
@@ -166,11 +168,30 @@ export function buildElkGraph(module: FlatModule): ElkModel.Graph {
         // for only one driver or only one rider, don't create any edges
         return [];
     });
+    if (netNames) {
+        addNetNames(module, edges);
+    }
     return {
         id: module.moduleName,
         children,
         edges,
     };
+}
+
+// Writes the name of a net at one of its wires, unless a port has the name
+function addNetNames(module: FlatModule, edges: ElkModel.Edge[]): void {
+    const done = new Set<string>();
+    module.nodes.filter((n) => n.Type === '$_inputExt_' || n.Type === '$_outputExt_').forEach((n) => done.add(n.Key));
+    edges.forEach((edge) => {
+        const name = getNetName(module.netBits, ElkModel.wireNameLookup[edge.id].slice(1, -1).split(','));
+        if (!name || done.has(name)) {
+            return;
+        }
+        done.add(name);
+        edge.labels = (edge.labels || []).concat({
+            id: 'netName', text: name, width: 5.5 * name.length + 4, height: 10, x: 0, y: 0,
+        });
+    });
 }
 
 function addDummy(children: ElkModel.Cell[]) {
@@ -197,9 +218,9 @@ function route(sourcePorts, targetPorts, edges: ElkModel.Edge[], numWires) {
         let edgeLabel: ElkModel.Label[];
         if (numWires > 1) {
             edgeLabel = [{
-                id: '',
+                id: 'busWidth',
                 text: String(numWires),
-                width: 4,
+                width: 6 * (String(numWires).length + 2),
                 height: 6,
                 x: 0,
                 y: 0,

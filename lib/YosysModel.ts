@@ -65,11 +65,18 @@ namespace Yosys {
         fused?: string;
     }
 
+    // An inout pin with constant bits is drawn as an input, since only inputs get constants
+    function isTiedInout(cell: Cell, pin: string): boolean {
+        return cell.port_directions[pin] === Direction.Inout &&
+            (cell.connections[pin] || []).some((bit) => typeof bit === 'string');
+    }
+
     export function getInputPortPids(cell: Cell): string[] {
         // a pin without direction is an input, or its connection would be missing
         const directions = cell.port_directions || {};
         return Object.keys(cell.connections).filter((k) => {
-            return directions[k] === undefined || directions[k] === Direction.Input;
+            return directions[k] === undefined || directions[k] === Direction.Input ||
+                isTiedInout(cell, k);
         });
     }
 
@@ -77,7 +84,7 @@ namespace Yosys {
         if (cell.port_directions) {
             return Object.keys(cell.port_directions).filter((k) => {
                 return cell.port_directions[k] === Direction.Output ||
-                    cell.port_directions[k] === Direction.Inout;
+                    cell.port_directions[k] === Direction.Inout && !isTiedInout(cell, k);
             });
         }
         return [];

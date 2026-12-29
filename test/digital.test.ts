@@ -62,3 +62,25 @@ test('renders several netlists at the same time', async () => {
     expect(both[0]).toEqual(await draw(small, { top: 'm' }));
     expect(both[1]).toEqual(await draw(read('test/digital/mux4.json')));
 });
+
+test('draws constants at inout pins', async () => {
+    const constants = async (a: any[], b: any[]) => {
+        const svg = await draw(JSON.stringify({
+            modules: {
+                m: {
+                    ports: { p: { direction: 'inout', bits: [2] } },
+                    cells: {
+                        u: { type: 'blk', port_directions: { a: 'inout', b: 'inout' }, connections: { a, b } },
+                        v: { type: 'drv', port_directions: { q: 'output' }, connections: { q: [2] } },
+                    },
+                },
+            },
+        }));
+        return (svg.match(/class="constant [^>]*>[^<]*/g) || []).map((text) => text.replace(/.*>/, '')).sort();
+    };
+    expect(await constants(['0'], ['1'])).toEqual(['0', '1']);
+    // each pin has its own constant, they are not wired to each other
+    expect(await constants(['0'], ['0'])).toEqual(['0', '0']);
+    expect(await constants([2, '0', '1'], [2])).toEqual(['2\'h2']);
+    expect(await constants([2], [2])).toEqual([]);
+});

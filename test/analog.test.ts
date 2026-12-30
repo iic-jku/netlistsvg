@@ -77,6 +77,48 @@ test('merges parallel devices and leaves out dummies', () => {
     expect(messages[0]).toMatch(/MD/);
 });
 
+test('merges fingers with drain and source swapped', () => {
+    const text = `* as extracted by Magic
+.subckt inv vin vout vdd vss
+X0 vss vin vout vss sg13_lv_nmos ad=1p as=2p pd=3u ps=4u w=1u l=1u
+X1 vout vin vss vss sg13_lv_nmos ad=1p as=1p pd=3u ps=3u w=1u l=1u
+X2 vout vin vdd vdd sg13_lv_pmos w=6u l=1u
+X3 vdd vin vout vdd sg13_lv_pmos w=6u l=1u
+.ends
+`;
+    const devices = getDevices(text, 'a.sp');
+    expect(devices.map((d) => d.value)).toEqual(['1/1 \u00d72', '6/1 \u00d72']);
+    expect(devices[0].pins).toEqual({ D: 'vout', G: 'vin', S: 'vss', B: 'vss' });
+    expect(devices[1].pins).toEqual({ D: 'vout', G: 'vin', S: 'vdd', B: 'vdd' });
+    expect(checkAnalog(renderNetlist(text, 'a.sp'), devices)).toEqual([]);
+    // the source is at the rail without merging too
+    const single = getDevices(text, 'a.sp', { noMerge: true });
+    expect(single.map((d) => d.pins.S)).toEqual(['vss', 'vss', 'vdd', 'vdd']);
+});
+
+test('finds the source of a transistor', () => {
+    const pins = (line: string) => {
+        const { D, S } = getDevices(`* title\n${line}\n`, 'a.sp')[0].pins;
+        return [D, S];
+    };
+    // the drain of a source follower is at the other rail
+    expect(pins('M1 out in vdd vss nmos')).toEqual(['vdd', 'out']);
+    expect(pins('M1 out in vss vdd pmos')).toEqual(['vss', 'out']);
+    expect(pins('M1 vss in vdd vss nmos')).toEqual(['vdd', 'vss']);
+    // no rail, as in the netlist
+    expect(pins('M1 a in b vss nmos')).toEqual(['a', 'b']);
+});
+
+test('merges swapped fingers without a rail, but not other devices', () => {
+    const merge = (lines: string) => getDevices('* title\n' + lines, 'a.sp').map((d) => [d.pins.D, d.pins.S, d.count]);
+    expect(merge('M1 a g b vss nmos w=1u l=1u\nM2 b g a vss nmos w=1u l=1u\n')).toEqual([['a', 'b', 2]]);
+    // other bulk, gate or size
+    expect(merge('M1 a g b vss nmos w=1u l=1u\nM2 b g a c nmos w=1u l=1u\n').length).toBe(2);
+    expect(merge('M1 a g b vss nmos w=1u l=1u\nM2 b h a vss nmos w=1u l=1u\n').length).toBe(2);
+    expect(merge('M1 a g b vss nmos w=1u l=1u\nM2 b g a vss nmos w=2u l=1u\n').length).toBe(2);
+    expect(getDevices('* title\nD1 a b dio\nD2 b a dio\n', 'a.sp').length).toBe(2);
+});
+
 test('flattens subcircuits', () => {
     const text = inverter + 'X1 a b vdd 0 inv\nX2 b c vdd 0 inv\n';
     const devices = getDevices(text, 'a.sp', { flatten: 1 });

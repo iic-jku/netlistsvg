@@ -2,13 +2,41 @@
 import { Circuit, Device, isGround, isSupply } from './circuit';
 import { isMos } from './shapes';
 
-/** identical devices in parallel become one with a multiplier */
+/** the same MOSFET with the names of drain and source exchanged */
+const swapDrainSource = (device: Device): Device =>
+    ({ ...device, pins: { ...device.pins, D: device.pins.S, S: device.pins.D } });
+
+const isSymmetric = (device: Device) => device.kind === 'nmos' || device.kind === 'pmos';
+
+/** extracted netlists have drain and source of every second finger swapped, the source is the one closer to its rail */
+export function orientMosfets(circuit: Circuit): Circuit {
+    const level = (net: string) => isGround(net) ? 0 : isSupply(net) ? 2 : 1;
+    const devices = circuit.devices.map((device) => {
+        const { D, S } = device.pins;
+        if (!isSymmetric(device) || D === undefined || S === undefined) {
+            return device;
+        }
+        const isSwapped = device.kind === 'nmos' ? level(D) < level(S) : level(D) > level(S);
+        return isSwapped ? swapDrainSource(device) : device;
+    });
+    return { ...circuit, devices };
+}
+
+/** areas, perimeters and distances of the diffusions, which differ between the outer and the inner fingers */
+const fingerParams = /^([ap][ds]|nr[ds]|s[abd])$/i;
+
+/** identical devices in parallel become one with a multiplier, drain and source of MOSFETs are interchangeable */
 export function mergeParallel(circuit: Circuit): Circuit {
     const found = new Map<string, { device: Device, count: number }>();
+    const keyOf = ({ kind, model, params, value, pins }: Device) => {
+        const names = Object.keys(params).filter((name) => !isMos(kind) || !fingerParams.test(name));
+        return JSON.stringify([kind, model, names.map((name) => [name, params[name]]), value, pins]);
+    };
     circuit.devices.forEach((device) => {
-        const { kind, model, params, value, pins } = device;
+        const { kind } = device;
         const canMerge = kind !== 'block' && kind !== 'opamp' && !/source$|controlled$/.test(kind);
-        const key = canMerge ? JSON.stringify([kind, model, params, value, pins]) : device.name;
+        const swapped = canMerge && isSymmetric(device) ? keyOf(swapDrainSource(device)) : null;
+        const key = !canMerge ? device.name : found.has(swapped) ? swapped : keyOf(device);
         if (found.has(key)) {
             found.get(key).count++;
         } else {

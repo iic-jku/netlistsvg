@@ -3,7 +3,7 @@ import { pickCircuit, readNetlist } from './read';
 import { Placement, analyze } from './place';
 import { Routing, compact, route } from './route';
 import { draw } from './draw';
-import { mergeParallel, removeDummies } from './simplify';
+import { mergeParallel, orientMosfets, removeDummies } from './simplify';
 
 /** Yosys netlists are JSON, all others are SPICE or Spectre */
 export function isAnalogNetlist(text: string, file: string = ''): boolean {
@@ -90,6 +90,7 @@ function getCircuit(library: Library, options: AnalogOptions): Circuit {
             options.warn(`Dummy transistors that are not drawn: ${result.removed.join(', ')}.`);
         }
     }
+    circuit = orientMosfets(circuit);
     return options.noMerge ? circuit : mergeParallel(circuit);
 }
 

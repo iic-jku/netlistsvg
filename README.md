@@ -75,6 +75,7 @@ Supplies are at the top and ground is at the bottom, matched devices are mirrore
 Notes:
 
 - The bulk is drawn only if it is not at the usual net: ground or source for NMOS, supply or source for PMOS.
+- Drain and source of a MOSFET are interchangeable: the source is the terminal at ground for NMOS and at the supply for PMOS, and fingers that differ only in this order are drawn as one.
 - A gate net with many devices is drawn as names, as well as nets with more than 12 pins and wires without a way.
 - `.include` files are not read. Devices with an unknown model are boxes.
 - It is made for circuits of up to about 50 devices. A larger one takes minutes, draw its subcircuits with `--top`.
